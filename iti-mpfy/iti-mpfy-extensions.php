@@ -19,6 +19,9 @@ require_once(plugin_dir_path(__FILE__) . 'includes/location-filter.php');
 // Include accessibility injection
 require_once(plugin_dir_path(__FILE__) . 'includes/accessibility-injection.php');
 
+// Include state configuration
+require_once(plugin_dir_path(__FILE__) . 'includes/state-config.php');
+
 // Include the plugin update checker library
 require_once(plugin_dir_path(__FILE__) . 'vendor/plugin-update-checker/plugin-update-checker.php');
 
@@ -66,6 +69,7 @@ class ITIMapifyExtensions {
         echo '<a href="?page=iti-mapify-extensions&tab=shortcodes" class="nav-tab ' . ($active_tab == 'shortcodes' ? 'nav-tab-active' : '') . '">Shortcodes</a>';
         echo '<a href="?page=iti-mapify-extensions&tab=location-filter" class="nav-tab ' . ($active_tab == 'location-filter' ? 'nav-tab-active' : '') . '">Location Filter</a>';
         echo '<a href="?page=iti-mapify-extensions&tab=accessibility-injection" class="nav-tab ' . ($active_tab == 'accessibility-injection' ? 'nav-tab-active' : '') . '">Accessibility Injection</a>';
+        echo '<a href="?page=iti-mapify-extensions&tab=state-config" class="nav-tab ' . ($active_tab == 'state-config' ? 'nav-tab-active' : '') . '">State Config</a>';
         echo '</h2>';
 
         echo '<div class="itimpfy-admin-content">';
@@ -76,6 +80,8 @@ class ITIMapifyExtensions {
             $this->display_location_filter_settings();
         } elseif ($active_tab == 'accessibility-injection') {
             $this->display_accessibility_injection_settings();
+        } elseif ($active_tab == 'state-config') {
+            $this->display_state_config_settings();
         }
 
         echo '</div></div>';
@@ -141,6 +147,91 @@ class ITIMapifyExtensions {
         echo $html;        
     }
 
+    private function display_state_config_settings() {
+        $config = StateConfig::get_all();
+        ?>
+        <h2>State Configuration</h2>
+        <p>Configure the state-specific text used in kiosk location templates. These values apply to all locations on this site.</p>
+        <form method="post" action="options.php">
+            <?php settings_fields('iti_kiosk_state_config_group'); ?>
+            <table class="form-table">
+                <tr>
+                    <th><label for="program_name">Program Name</label></th>
+                    <td>
+                        <input type="text" id="program_name"
+                            name="<?php echo StateConfig::OPTION_KEY; ?>[program_name]"
+                            value="<?php echo esc_attr($config['program_name']); ?>"
+                            class="regular-text"
+                            placeholder="e.g. Florida MV Express" />
+                        <p class="description">Used in: "the self-service <strong>{Program Name}</strong> kiosk". Leave blank for generic "the self-service kiosk".</p>
+                    </td>
+                </tr>
+                <tr>
+                    <th><label for="description">Kiosk Description</label></th>
+                    <td>
+                        <textarea id="description"
+                            name="<?php echo StateConfig::OPTION_KEY; ?>[description]"
+                            rows="3" class="large-text"
+                            placeholder="the self-service kiosk is a fast, easy way to..."><?php echo esc_textarea($config['description']); ?></textarea>
+                        <p class="description">Appears after "Located inside the {Store Name}," — describes what the kiosk does.</p>
+                    </td>
+                </tr>
+                <tr>
+                    <th><label for="instructions">Usage Instructions</label></th>
+                    <td>
+                        <textarea id="instructions"
+                            name="<?php echo StateConfig::OPTION_KEY; ?>[instructions]"
+                            rows="3" class="large-text"
+                            placeholder="Simply scan your registration renewal notice..."><?php echo esc_textarea($config['instructions']); ?></textarea>
+                        <p class="description">How-to text. Payment methods (cash/credit/debit) are appended automatically based on the location.</p>
+                    </td>
+                </tr>
+                <tr>
+                    <th><label for="tagline">Tagline</label></th>
+                    <td>
+                        <input type="text" id="tagline"
+                            name="<?php echo StateConfig::OPTION_KEY; ?>[tagline]"
+                            value="<?php echo esc_attr($config['tagline']); ?>"
+                            class="regular-text"
+                            placeholder="Renew. Print. Go!" />
+                    </td>
+                </tr>
+                <tr>
+                    <th><label for="faq_url">FAQ Page URL</label></th>
+                    <td>
+                        <input type="text" id="faq_url"
+                            name="<?php echo StateConfig::OPTION_KEY; ?>[faq_url]"
+                            value="<?php echo esc_attr($config['faq_url']); ?>"
+                            class="regular-text"
+                            placeholder="/faq" />
+                    </td>
+                </tr>
+                <tr>
+                    <th><label for="faq_text">FAQ Link Text</label></th>
+                    <td>
+                        <input type="text" id="faq_text"
+                            name="<?php echo StateConfig::OPTION_KEY; ?>[faq_text]"
+                            value="<?php echo esc_attr($config['faq_text']); ?>"
+                            class="regular-text"
+                            placeholder="Visit our FAQ Page" />
+                    </td>
+                </tr>
+                <tr>
+                    <th><label for="holidays">Holiday Closures</label></th>
+                    <td>
+                        <textarea id="holidays"
+                            name="<?php echo StateConfig::OPTION_KEY; ?>[holidays]"
+                            rows="6" class="large-text"
+                            placeholder="New Year's Day&#10;MLK Jr. Day&#10;..."><?php echo esc_textarea($config['holidays']); ?></textarea>
+                        <p class="description">One holiday per line. Shown for locations with altHours enabled.</p>
+                    </td>
+                </tr>
+            </table>
+            <?php submit_button(); ?>
+        </form>
+        <?php
+    }
+
     public function enqueue_admin_styles() {
         wp_enqueue_style('iti-mapify-extensions-admin', plugin_dir_url(__FILE__) . 'assets/css/admin-styles.css');
     }
@@ -151,6 +242,7 @@ function iti_mapify_extensions_init() {
     new ITIMapifyExtensions();
     new LocationShortcode();  // From existing functionality
     new LocationFilter();     // New class for location filtering
+    new StateConfig();
 }
 
 add_action('plugins_loaded', 'iti_mapify_extensions_init');
