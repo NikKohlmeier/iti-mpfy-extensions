@@ -195,10 +195,9 @@ document.addEventListener('DOMContentLoaded', () => {
 		const accordionButtons = document.querySelectorAll('.mpfy-mll-l-buttons a');
 		if (accordionButtons) accordionButtons.forEach(el => el.setAttribute('tabindex', 0));
 
-		// Set tabindex to 0 for map canvas
-		// Need the page to flow to the canvas, then direct to the form input
+		// Set tabindex to -1 for map container (receives programmatic focus only, not in tab order)
 		const mapCanvas = document.querySelector('#mpfy-map-0');
-		if (mapCanvas) mapCanvas.setAttribute('tabindex', 0);
+		if (mapCanvas) mapCanvas.setAttribute('tabindex', -1);
 
 		// Add role and label to the Leaflet canvas (Leaflet sets its own tabindex on this element)
 		const mapCanvasEl = document.querySelector('#mpfy-canvas-0');
