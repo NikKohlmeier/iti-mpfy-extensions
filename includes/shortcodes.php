@@ -86,6 +86,7 @@ class LocationShortcode {
         $tagline       = esc_html($config['tagline']);
         $faq_url       = esc_url($config['faq_url']);
         $faq_text      = esc_html($config['faq_text']);
+        $decal_term    = esc_html($config['decal_term']);
 
         $output = <<<HTML
     <div class="main-container">
@@ -100,7 +101,7 @@ HTML;
         }
 
         $output .= <<<HTML
- <strong>credit card</strong> or <strong>debit card</strong>, and your registration form and license plate decal prints immediately.</p>
+ <strong>credit card</strong> or <strong>debit card</strong>, and your registration form and $decal_term prints immediately.</p>
             <p>Questions? <a href="$faq_url">$faq_text</a></p>
             <p>$tagline</p>
         </div>

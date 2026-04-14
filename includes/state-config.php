@@ -14,6 +14,7 @@ class StateConfig {
         'tagline'       => 'Renew. Print. Go!',
         'faq_url'       => '/faq',
         'faq_text'      => 'Visit our FAQ Page',
+        'decal_term'    => 'license plate decal',
         'holidays'      => "New Year's Day\nMLK Jr. Day\nPresident's Day\nMemorial Day\nJuneteenth\nIndependence Day\nLabor Day\nColumbus Day\nVeteran's Day\nThanksgiving\nChristmas Day",
     );
 
@@ -37,6 +38,7 @@ class StateConfig {
         $clean['tagline']      = sanitize_text_field($input['tagline'] ?? '');
         $clean['faq_url']      = esc_url_raw($input['faq_url'] ?? '/faq');
         $clean['faq_text']     = sanitize_text_field($input['faq_text'] ?? '');
+        $clean['decal_term']   = sanitize_text_field($input['decal_term'] ?? '');
         $clean['holidays']     = sanitize_textarea_field($input['holidays'] ?? '');
         return $clean;
     }

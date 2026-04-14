@@ -217,6 +217,17 @@ class NeumoExtensions {
                     </td>
                 </tr>
                 <tr>
+                    <th><label for="decal_term">Registration Term</label></th>
+                    <td>
+                        <input type="text" id="decal_term"
+                            name="<?php echo StateConfig::OPTION_KEY; ?>[decal_term]"
+                            value="<?php echo esc_attr($config['decal_term']); ?>"
+                            class="regular-text"
+                            placeholder="license plate decal" />
+                        <p class="description">What this state calls the registration output — e.g. "license plate decal", "registration sticker", "decal".</p>
+                    </td>
+                </tr>
+                <tr>
                     <th><label for="holidays">Holiday Closures</label></th>
                     <td>
                         <textarea id="holidays"
