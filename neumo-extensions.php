@@ -52,7 +52,7 @@ class NeumoExtensions {
             'manage_options',
             'neumo-extensions',
             array($this, 'display_admin_page'),
-            'dashicons-location-alt',
+            plugin_dir_url(__FILE__) . 'assets/img/neumo-icon.svg',
             99
         );
     }
