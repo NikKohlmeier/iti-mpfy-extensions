@@ -84,13 +84,17 @@ document.addEventListener('DOMContentLoaded', () => {
 			pin.setAttribute('tabindex', '-1');
 		});
 
-		// Give the nav anchor to #map a unique accessible name
+		// Give all nav anchors to #map a unique accessible name (works on every page)
 		// aria-label must contain the visible text (WCAG 2.5.3 Label in Name)
-		const mapNavLink = document.querySelector('a[href$="#map"][aria-current="page"]');
-		if (mapNavLink) {
-			const visibleText = mapNavLink.textContent.trim();
-			mapNavLink.setAttribute('aria-label', visibleText + ' - go to map section');
-		}
+		const mapNavLinks = document.querySelectorAll('a[href$="#map"]');
+		mapNavLinks.forEach(link => {
+			// Skip CTA buttons (handled separately below)
+			if (link.classList.contains('fl-button')) return;
+			const visibleText = link.textContent.trim();
+			if (visibleText) {
+				link.setAttribute('aria-label', visibleText + ' - go to map section');
+			}
+		});
 
 		// Give all FAQ links a descriptive accessible name
 		// Include visible text "FAQ" in the label (WCAG 2.5.3)
