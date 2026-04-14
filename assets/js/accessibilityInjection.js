@@ -156,6 +156,13 @@ document.addEventListener('DOMContentLoaded', () => {
 					header.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
 				}, 50);
 			});
+
+			// Strip interactive semantics from <a> elements inside the button
+			// (role=button cannot contain links per ARIA spec)
+			header.querySelectorAll('a').forEach(link => {
+				link.setAttribute('role', 'presentation');
+				link.setAttribute('tabindex', '-1');
+			});
 		});
 
 		// Add role and label to the custom selecter widget (a <div> with tabindex needs an explicit role)
