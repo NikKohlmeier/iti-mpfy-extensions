@@ -1,9 +1,6 @@
 <?php
 class LocationShortcode {
-    private $parsedown;
-
     public function __construct() {
-        $this->parsedown = new Parsedown();
         $this->register_shortcodes();
         add_filter('mpfy_map_location_tooltip_text', array($this, 'process_shortcodes_in_tooltip'), 10, 1);
     }
@@ -73,78 +70,75 @@ class LocationShortcode {
     }
 
     private function generate_location_main_html($name, $address, $cash, $hours, $altHours) {
-            $output = <<<HTML
-            <div class="main-container">
-                <div class="column-container">
-                    <p class="address bold-text">$address</p>
-                    <p>
-                        Located inside the $name, the self-service kiosk is a fast, easy way to renew vehicle registration and 
-                        license plate decals and print them on the spot!
-                    </p>
-                    <p>Simply scan your registration renewal notice or type in your license plate number, pay your fees via 
-        HTML;
+        $config = StateConfig::get_all();
 
-            if($cash) {
-                $output .= '<strong>cash</strong>, ';
+        $program_label = $config['program_name']
+            ? "the self-service {$config['program_name']} kiosk"
+            : "the self-service kiosk";
+        $description   = esc_html($config['description']);
+        $instructions  = esc_html($config['instructions']);
+        $tagline       = esc_html($config['tagline']);
+        $faq_url       = esc_url($config['faq_url']);
+        $faq_text      = esc_html($config['faq_text']);
+
+        $output = <<<HTML
+    <div class="main-container">
+        <div class="column-container">
+            <p class="address bold-text">$address</p>
+            <p>Located inside the $name, $program_label $description</p>
+            <p>$instructions
+HTML;
+
+        if ($cash) {
+            $output .= ' <strong>cash</strong>,';
+        }
+
+        $output .= <<<HTML
+ <strong>credit card</strong> or <strong>debit card</strong>, and your registration form and license plate decal prints immediately.</p>
+            <p>Questions? <a href="$faq_url">$faq_text</a></p>
+            <p>$tagline</p>
+        </div>
+        <div class="kiosk-details-container">
+            <h2 class="column-header bold-text">Payment Options</h2>
+            <ul>
+HTML;
+
+        if ($cash) {
+            $output .= '                <li>Cash</li>';
+        }
+
+        $output .= <<<HTML
+                <li>Credit Card</li>
+                <li>Debit Card</li>
+            </ul>
+            <h2 class="column-header bold-text">Hours of Operation</h2>
+            <ul>
+HTML;
+
+        $hours_rows = explode(';', $hours);
+        foreach ($hours_rows as $row) {
+            $output .= "<li>$row</li>";
+        }
+
+        $output .= '</ul>';
+
+        if ($altHours) {
+            $holidays = array_filter(array_map('trim', explode("\n", $config['holidays'])));
+            if (!empty($holidays)) {
+                $output .= '<div class="iti-holidays-container">';
+                $output .= '<h3>Kiosks in E-Check locations will be closed on the following holidays:</h3>';
+                $output .= '<ul>';
+                foreach ($holidays as $holiday) {
+                    $output .= '<li>' . esc_html($holiday) . '</li>';
+                }
+                $output .= '</ul></div>';
             }
+        }
 
-            $output .= <<<HTML
-                <strong>credit card</strong> or <strong>debit card</strong>, and your registration form and license plate decal prints immediately.</p>
-                <p>Questions? <a href="/faq">Visit our FAQ Page</a></p>
-                <p>Renew. Print. Go!</p>
-                </div>
-                <div class="kiosk-details-container">
-                    <h2 class="column-header bold-text">Payment Options</h2>
-                    <ul>
-        HTML;
-
-            if($cash) {
-                $output .= '<li>Cash</li>';
-            }
-
-            $output .= <<<HTML
-                        <li>Credit Card</li>
-                        <li>Debit Card</li>
-                    </ul>
-                    <h2 class="column-header bold-text">Hours of Operation</h2>
-                    <ul>
-        HTML;
-
-            // Display hours table
-            $hours_rows = explode(';', $hours);
-            foreach ($hours_rows as $hours) {
-                $output .= "<li>$hours</li>";
-            }
-
-            $output .= <<<HTML
-                    </ul>
-        HTML;
-
-            if($altHours) {
-                $output .= <<<HTML
-                    <div class="iti-holidays-container">
-                        <h3>Kiosks in E-Check locations will be closed on the following holidays:</h3>
-                        <ul>
-                            <li>New Year's Day</li>
-                            <li>MLK Jr. Day</li>
-                            <li>President's Day</li>
-                            <li>Memorial Day</li>
-                            <li>Juneteenth</li>
-                            <li>Independence Day</li>
-                            <li>Labor Day</li>
-                            <li>Columbus Day</li>
-                            <li>Veteran's Day</li>
-                            <li>Thanksgiving</li>
-                            <li>Christmas Day</li>
-                        </ul>
-                    </div>
-            HTML;
-            }
-
-            $output .= <<<HTML
-                </div>
-            </div>
-        HTML;
+        $output .= <<<HTML
+        </div>
+    </div>
+HTML;
 
         return $output;
     }
@@ -191,17 +185,4 @@ class LocationShortcode {
     
         return $output;
     }
-}
-function iti_mapify_shortcodes_init() {
-    new LocationShortcodes();
-}
-
-add_action('plugins_loaded', 'iti_mapify_shortcodes_init');
-
-add_filter('mpfy_map_location_tooltip_text', 'override_mapify_shortcode_processing', 10, 1);
-
-function override_mapify_shortcode_processing($text) {
-    // Process shortcodes in the tooltip text
-    $text = do_shortcode($text);
-    return $text;
 }
