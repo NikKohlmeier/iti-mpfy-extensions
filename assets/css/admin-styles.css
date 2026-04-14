@@ -1,18 +1,26 @@
 .toplevel_page_neumo-extensions #wpbody-content {
 
-    background-color: white;
+    background-color: var(--neumo-cool-white);
 
-    font-family: Roboto, sans-serif;
-    color: #414141;
+    font-family: 'Source Sans 3', 'Source Sans Pro', sans-serif;
+    color: var(--neumo-text);
 
-    --neumo-blue-main: #005da6;
+    /* Neumo Brand Colors */
+    --neumo-purple: #775ED3;
+    --neumo-lilac: #DACDF2;
+    --neumo-cool-white: #F7F2F9;
+    --neumo-navy: #0A1128;
+    --neumo-sunflower: #EFE746;
+    --neumo-text: #414141;
 
     h1 {
         font-size: 31px;
+        color: var(--neumo-navy);
     }
 
     h2 {
         font-size: 25px;
+        color: var(--neumo-navy);
     }
 
     h3 {
@@ -23,27 +31,43 @@
         margin-left: 10px;
     }
 
-    input, select {
-        box-shadow: 0px 1px 3px 0.5px rgba(0, 0, 0, 0.1517) inset;
+    input, select, textarea {
+        border: 1px solid var(--neumo-lilac);
+        border-radius: 5px;
         margin-right: 10px;
+        font-family: 'Source Sans 3', 'Source Sans Pro', sans-serif;
     }
-    
+
+    input:focus, select:focus, textarea:focus {
+        border-color: var(--neumo-purple);
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(119, 94, 211, 0.2);
+    }
+
     input[type='button'],
     input[type='submit'] {
         padding: 10px 15px;
-        font-weight: bold;
+        font-weight: 600;
         font-size: 14px;
         line-height: 1.5;
-        background-color: var(--neumo-blue-main);
+        background-color: var(--neumo-purple);
         color: white;
         border-radius: 5px;
         border: none;
+        cursor: pointer;
+    }
+
+    input[type='button']:hover,
+    input[type='submit']:hover {
+        background-color: #6349b8;
     }
 
     input[type='text'],
     input[type='number'],
-    select {
+    select,
+    textarea {
         min-height: 40px;
+        padding: 6px 10px;
     }
 
     #add-county {
@@ -66,7 +90,7 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        background: var(--neumo-blue-main);
+        background: var(--neumo-navy);
         color: white;
         padding: 20px;
 
@@ -78,6 +102,25 @@
         img {
             max-height: 60px;
         }
+    }
+
+    .nav-tab {
+        color: var(--neumo-text);
+    }
+
+    .nav-tab-active {
+        border-bottom-color: var(--neumo-purple);
+        color: var(--neumo-purple);
+        font-weight: 600;
+    }
+
+    .form-table th {
+        color: var(--neumo-navy);
+        font-weight: 600;
+    }
+
+    .description {
+        color: #6b7280;
     }
 }
 .toplevel_page_neumo-extensions #wpcontent {
