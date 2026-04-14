@@ -2,8 +2,7 @@
 /*
 Plugin Name: Neumo Extensions
 Description: Extends Mapify functionality with shortcode templates, accessibility injection, location filtering, and state configuration
-Version: 2.3.2
-Version_note: GitHub & Auto-Updates - Test 2
+Version: 3.0.0
 Author: N.Kohlmeier
 */
 
@@ -31,7 +30,7 @@ use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
 $update_checker = PucFactory::buildUpdateChecker(
     'https://github.com/NikKohlmeier/iti-mpfy-extensions',
     __FILE__,
-    'iti-mpfy'
+    'neumo-extensions'
 );
 
 $update_checker->setBranch('main');
