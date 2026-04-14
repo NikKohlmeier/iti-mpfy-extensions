@@ -85,15 +85,18 @@ document.addEventListener('DOMContentLoaded', () => {
 		});
 
 		// Give the nav anchor to #map a unique accessible name
+		// aria-label must contain the visible text (WCAG 2.5.3 Label in Name)
 		const mapNavLink = document.querySelector('a[href$="#map"][aria-current="page"]');
 		if (mapNavLink) {
-			mapNavLink.setAttribute('aria-label', 'Home - go to map section');
+			const visibleText = mapNavLink.textContent.trim();
+			mapNavLink.setAttribute('aria-label', visibleText + ' - go to map section');
 		}
 
-		// Give all FAQ links a descriptive accessible name (acronym alone is suspicious)
+		// Give all FAQ links a descriptive accessible name
+		// Include visible text "FAQ" in the label (WCAG 2.5.3)
 		const faqLinks = document.querySelectorAll('a[href$="/faq/"]');
 		faqLinks.forEach(link => {
-			link.setAttribute('aria-label', 'Frequently Asked Questions');
+			link.setAttribute('aria-label', 'FAQ - Frequently Asked Questions');
 		});
 
 		// Give #map CTA buttons a unique accessible name (same text as nav link but different href)
