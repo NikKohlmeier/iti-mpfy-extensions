@@ -96,6 +96,12 @@ document.addEventListener('DOMContentLoaded', () => {
 			link.setAttribute('aria-label', 'Frequently Asked Questions');
 		});
 
+		// Give #map CTA buttons a unique accessible name (same text as nav link but different href)
+		const mapCTAs = document.querySelectorAll('a.fl-button[href="#map"]');
+		mapCTAs.forEach(btn => {
+			btn.setAttribute('aria-label', (btn.textContent.trim() || 'Find a Kiosk') + ' - jump to map');
+		});
+
 		// Give the WPFront Scroll Top button an accessible name (plugin leaves it blank)
 		const scrollTopBtn = document.querySelector('#wpfront-scroll-top-container');
 		if (scrollTopBtn) {
