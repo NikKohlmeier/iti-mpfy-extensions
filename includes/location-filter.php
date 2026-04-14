@@ -6,20 +6,20 @@ class LocationFilter {
     }
 
     public function register_settings() {
-        register_setting('iti_mapify_extensions_options', 'location_tag_map_settings', array($this, 'sanitize_location_tag_map_settings'));
+        register_setting('neumo_extensions_options', 'location_tag_map_settings', array($this, 'sanitize_location_tag_map_settings'));
 
         add_settings_section(
             'location_filter_section',
             'Location Tag Map Settings',
             array($this, 'location_filter_section_callback'),
-            'iti-mapify-extensions'
+            'neumo-extensions'
         );
 
         add_settings_field(
             'location_tag_map_settings',
             'Location Tag Map Settings',
             array($this, 'location_tag_map_settings_callback'),
-            'iti-mapify-extensions',
+            'neumo-extensions',
             'location_filter_section'
         );
     }

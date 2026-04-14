@@ -1,4 +1,4 @@
-# ITI Mapify Extensions [itimpfy] Plugin
+# Neumo Extensions Plugin
 
 ***Current features**: Shortcode Templates, State Configuration, Accessibility Injection, Category Filter*
 
@@ -24,7 +24,7 @@ Configure state-specific kiosk branding and content from WP Admin without editin
 
 All settings have sensible defaults. Plugin updates never overwrite state-specific content since it's stored in the WordPress database.
 
-Go to **WP Admin > ITI Mapify Extensions > State Config** to configure.
+Go to **WP Admin > Neumo Extensions > State Config** to configure.
 
 ***Accessibility Injection***
 
@@ -50,7 +50,7 @@ No code changes are required. Simply install the plugin
 
 ## Shortcode Examples & Explanation
 
-### itimpfy_location_main
+### neumo_location_main
 
 #### Purpose
 Generates HTML for main description (topmost text-input on map-locations post editor)
@@ -65,10 +65,10 @@ Generates HTML for main description (topmost text-input on map-locations post ed
 *NOTE: `althours` can be changed to any naming convention to suit your needs*
 
 #### Shortcode Example
-`[itimpfy_location_main name="New Location" address="123 Main St." cash hours="Mon - Fri: 5am-4pm; Sat & Sun: Closed;" althours="true"]`
+`[neumo_location_main name="New Location" address="123 Main St." cash hours="Mon - Fri: 5am-4pm; Sat & Sun: Closed;" althours="true"]`
 
 
-### itimpfy_location_tooltip
+### neumo_location_tooltip
 
 #### Purpose
 Generates HTML for tooltip in the map-locations post editor
@@ -78,9 +78,9 @@ Generates HTML for tooltip in the map-locations post editor
 - `cash` - Doesn't expect any specific values. For ex: `cash="true"` does the same as `cash="foo"`
 
 #### Shortcode Example
-`[itimpfy_location_tooltip address="123 Main St." cash]`
+`[neumo_location_tooltip address="123 Main St." cash]`
 
-### itimpfy_location_short_description
+### neumo_location_short_description
 
 #### Purpose
 Generates HTML for main description (topmost text-input on map-locations post editor)
@@ -90,7 +90,7 @@ Generates HTML for main description (topmost text-input on map-locations post ed
 - `hours` - Accepts hours (renders whatever format is input) separated by semicolons. A new line is made for each hours group between semicolons
 
 #### Shortcode Example
-`[itimpfy_location_short_description address="123 Main St." hours="Mon - Fri: 5am-4pm; Sat & Sun: Closed;"]`
+`[neumo_location_short_description address="123 Main St." hours="Mon - Fri: 5am-4pm; Sat & Sun: Closed;"]`
 
 ## Category Filter
 

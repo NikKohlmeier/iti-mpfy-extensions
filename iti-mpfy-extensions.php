@@ -1,7 +1,7 @@
 <?php
 /*
-Plugin Name: ITI Mapify Extensions
-Description: Extends Mapify functionality, adding customization
+Plugin Name: Neumo Extensions
+Description: Extends Mapify functionality with shortcode templates, accessibility injection, location filtering, and state configuration
 Version: 2.3.2
 Version_note: GitHub & Auto-Updates - Test 2
 Author: N.Kohlmeier
@@ -37,7 +37,7 @@ $update_checker = PucFactory::buildUpdateChecker(
 $update_checker->setBranch('main');
 
 // Main plugin class
-class ITIMapifyExtensions {
+class NeumoExtensions {
     private $parsedown;
 
     public function __construct() {
@@ -48,10 +48,10 @@ class ITIMapifyExtensions {
 
     public function add_admin_menu() {
         add_menu_page(
-            'ITI Mapify Extensions',
-            'ITI Mapify Extensions',
+            'Neumo Extensions',
+            'Neumo Extensions',
             'manage_options',
-            'iti-mapify-extensions',
+            'neumo-extensions',
             array($this, 'display_admin_page'),
             'dashicons-location-alt',
             99
@@ -60,19 +60,19 @@ class ITIMapifyExtensions {
 
     public function display_admin_page() {
         echo '<div class="wrap">';
-        echo '<h1>ITI Mapify Extensions</h1>';
+        echo '<h1>Neumo Extensions</h1>';
 
         // Add tabs for different sections
         $active_tab = isset($_GET['tab']) ? $_GET['tab'] : 'shortcodes';
         
         echo '<h2 class="nav-tab-wrapper">';
-        echo '<a href="?page=iti-mapify-extensions&tab=shortcodes" class="nav-tab ' . ($active_tab == 'shortcodes' ? 'nav-tab-active' : '') . '">Shortcodes</a>';
-        echo '<a href="?page=iti-mapify-extensions&tab=location-filter" class="nav-tab ' . ($active_tab == 'location-filter' ? 'nav-tab-active' : '') . '">Location Filter</a>';
-        echo '<a href="?page=iti-mapify-extensions&tab=accessibility-injection" class="nav-tab ' . ($active_tab == 'accessibility-injection' ? 'nav-tab-active' : '') . '">Accessibility Injection</a>';
-        echo '<a href="?page=iti-mapify-extensions&tab=state-config" class="nav-tab ' . ($active_tab == 'state-config' ? 'nav-tab-active' : '') . '">State Config</a>';
+        echo '<a href="?page=neumo-extensions&tab=shortcodes" class="nav-tab ' . ($active_tab == 'shortcodes' ? 'nav-tab-active' : '') . '">Shortcodes</a>';
+        echo '<a href="?page=neumo-extensions&tab=location-filter" class="nav-tab ' . ($active_tab == 'location-filter' ? 'nav-tab-active' : '') . '">Location Filter</a>';
+        echo '<a href="?page=neumo-extensions&tab=accessibility-injection" class="nav-tab ' . ($active_tab == 'accessibility-injection' ? 'nav-tab-active' : '') . '">Accessibility Injection</a>';
+        echo '<a href="?page=neumo-extensions&tab=state-config" class="nav-tab ' . ($active_tab == 'state-config' ? 'nav-tab-active' : '') . '">State Config</a>';
         echo '</h2>';
 
-        echo '<div class="itimpfy-admin-content">';
+        echo '<div class="neumo-admin-content">';
 
         if ($active_tab == 'shortcodes') {
             $this->display_shortcodes_documentation();
@@ -99,8 +99,8 @@ class ITIMapifyExtensions {
 
     private function display_location_filter_settings() {
         echo '<form method="post" action="options.php">';
-        settings_fields('iti_mapify_extensions_options');
-        do_settings_sections('iti-mapify-extensions');
+        settings_fields('neumo_extensions_options');
+        do_settings_sections('neumo-extensions');
         submit_button();
         echo '</form>';
     }
@@ -233,16 +233,16 @@ class ITIMapifyExtensions {
     }
 
     public function enqueue_admin_styles() {
-        wp_enqueue_style('iti-mapify-extensions-admin', plugin_dir_url(__FILE__) . 'assets/css/admin-styles.css');
+        wp_enqueue_style('neumo-extensions-admin', plugin_dir_url(__FILE__) . 'assets/css/admin-styles.css');
     }
 }
 
 // Initialize the plugin
-function iti_mapify_extensions_init() {
-    new ITIMapifyExtensions();
+function neumo_extensions_init() {
+    new NeumoExtensions();
     new LocationShortcode();  // From existing functionality
     new LocationFilter();     // New class for location filtering
     new StateConfig();
 }
 
-add_action('plugins_loaded', 'iti_mapify_extensions_init');
+add_action('plugins_loaded', 'neumo_extensions_init');

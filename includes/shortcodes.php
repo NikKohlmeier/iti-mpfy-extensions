@@ -6,6 +6,12 @@ class LocationShortcode {
     }
 
     private function register_shortcodes() {
+        // New shortcode names
+        add_shortcode('neumo_location_main', array($this, 'location_main_shortcode'));
+        add_shortcode('neumo_location_short_description', array($this, 'location_short_description_shortcode'));
+        add_shortcode('neumo_location_tooltip', array($this, 'location_tooltip_shortcode'));
+
+        // Legacy aliases — keep old names working for existing content
         add_shortcode('itimpfy_location_main', array($this, 'location_main_shortcode'));
         add_shortcode('itimpfy_location_short_description', array($this, 'location_short_description_shortcode'));
         add_shortcode('itimpfy_location_tooltip', array($this, 'location_tooltip_shortcode'));

@@ -1,11 +1,11 @@
-.toplevel_page_iti-mapify-extensions #wpbody-content {
+.toplevel_page_neumo-extensions #wpbody-content {
 
     background-color: white;
 
     font-family: Roboto, sans-serif;
     color: #414141;
 
-    --iti-blue-main: #005da6;
+    --neumo-blue-main: #005da6;
 
     h1 {
         font-size: 31px;
@@ -34,7 +34,7 @@
         font-weight: bold;
         font-size: 14px;
         line-height: 1.5;
-        background-color: var(--iti-blue-main);
+        background-color: var(--neumo-blue-main);
         color: white;
         border-radius: 5px;
         border: none;
@@ -58,15 +58,15 @@
         margin: 0;
     }
 
-    .itimpfy-admin-content {
+    .neumo-admin-content {
         margin-left: 20px;
     }
 
-    .iti-header {
+    .neumo-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        background: var(--iti-blue-main);
+        background: var(--neumo-blue-main);
         color: white;
         padding: 20px;
 
@@ -80,11 +80,11 @@
         }
     }
 }
-.toplevel_page_iti-mapify-extensions #wpcontent {
+.toplevel_page_neumo-extensions #wpcontent {
     padding-left: 0;
 }
 
 /* Parsedown content */
-.iti-parsedown-container {
+.neumo-parsedown-container {
 	margin-left: 20px;
 }
