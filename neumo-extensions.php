@@ -285,7 +285,7 @@ class NeumoExtensions {
     }
 
     public function enqueue_admin_styles() {
-        wp_enqueue_style('neumo-extensions-admin', plugin_dir_url(__FILE__) . 'assets/css/admin-styles.css');
+        wp_enqueue_style('neumo-extensions-admin', plugin_dir_url(__FILE__) . 'assets/css/admin-styles.css', array(), '3.0.0');
     }
 }
 
