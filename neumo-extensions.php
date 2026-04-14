@@ -58,8 +58,9 @@ class NeumoExtensions {
     }
 
     public function display_admin_page() {
+        $icon_url = plugin_dir_url(__FILE__) . 'assets/img/neumo-icon.svg';
         echo '<div class="wrap">';
-        echo '<h1>Neumo Extensions</h1>';
+        echo '<div class="neumo-page-header"><img src="' . esc_url($icon_url) . '" alt="Neumo" class="neumo-header-icon" /><h1>Neumo Extensions</h1></div>';
 
         // Add tabs for different sections
         $active_tab = isset($_GET['tab']) ? $_GET['tab'] : 'shortcodes';
@@ -148,97 +149,138 @@ class NeumoExtensions {
 
     private function display_state_config_settings() {
         $config = StateConfig::get_all();
+        $key = StateConfig::OPTION_KEY;
         ?>
-        <h2>State Configuration</h2>
-        <p>Configure the state-specific text used in kiosk location templates. These values apply to all locations on this site.</p>
-        <form method="post" action="options.php">
-            <?php settings_fields('iti_kiosk_state_config_group'); ?>
-            <table class="form-table">
-                <tr>
-                    <th><label for="program_name">Program Name</label></th>
-                    <td>
-                        <input type="text" id="program_name"
-                            name="<?php echo StateConfig::OPTION_KEY; ?>[program_name]"
-                            value="<?php echo esc_attr($config['program_name']); ?>"
-                            class="regular-text"
-                            placeholder="e.g. Florida MV Express" />
-                        <p class="description">Used in: "the self-service <strong>{Program Name}</strong> kiosk". Leave blank for generic "the self-service kiosk".</p>
-                    </td>
-                </tr>
-                <tr>
-                    <th><label for="description">Kiosk Description</label></th>
-                    <td>
-                        <textarea id="description"
-                            name="<?php echo StateConfig::OPTION_KEY; ?>[description]"
-                            rows="3" class="large-text"
-                            placeholder="is a fast, easy way to renew vehicle registration..."><?php echo esc_textarea($config['description']); ?></textarea>
-                        <p class="description">Appears after "Located inside the {Store Name}, the self-service {Program Name} kiosk" — do not include "the self-service kiosk" here.</p>
-                    </td>
-                </tr>
-                <tr>
-                    <th><label for="instructions">Usage Instructions</label></th>
-                    <td>
-                        <textarea id="instructions"
-                            name="<?php echo StateConfig::OPTION_KEY; ?>[instructions]"
-                            rows="3" class="large-text"
-                            placeholder="Simply scan your registration renewal notice..."><?php echo esc_textarea($config['instructions']); ?></textarea>
-                        <p class="description">How-to text. Payment methods (cash/credit/debit) are appended automatically based on the location.</p>
-                    </td>
-                </tr>
-                <tr>
-                    <th><label for="tagline">Tagline</label></th>
-                    <td>
-                        <input type="text" id="tagline"
-                            name="<?php echo StateConfig::OPTION_KEY; ?>[tagline]"
-                            value="<?php echo esc_attr($config['tagline']); ?>"
-                            class="regular-text"
-                            placeholder="Renew. Print. Go!" />
-                    </td>
-                </tr>
-                <tr>
-                    <th><label for="faq_url">FAQ Page URL</label></th>
-                    <td>
-                        <input type="text" id="faq_url"
-                            name="<?php echo StateConfig::OPTION_KEY; ?>[faq_url]"
-                            value="<?php echo esc_attr($config['faq_url']); ?>"
-                            class="regular-text"
-                            placeholder="/faq" />
-                    </td>
-                </tr>
-                <tr>
-                    <th><label for="faq_text">FAQ Link Text</label></th>
-                    <td>
-                        <input type="text" id="faq_text"
-                            name="<?php echo StateConfig::OPTION_KEY; ?>[faq_text]"
-                            value="<?php echo esc_attr($config['faq_text']); ?>"
-                            class="regular-text"
-                            placeholder="Visit our FAQ Page" />
-                    </td>
-                </tr>
-                <tr>
-                    <th><label for="decal_term">Registration Term</label></th>
-                    <td>
-                        <input type="text" id="decal_term"
-                            name="<?php echo StateConfig::OPTION_KEY; ?>[decal_term]"
-                            value="<?php echo esc_attr($config['decal_term']); ?>"
-                            class="regular-text"
-                            placeholder="license plate decal" />
-                        <p class="description">What this state calls the registration output — e.g. "license plate decal", "registration sticker", "decal".</p>
-                    </td>
-                </tr>
-                <tr>
-                    <th><label for="holidays">Holiday Closures</label></th>
-                    <td>
-                        <textarea id="holidays"
-                            name="<?php echo StateConfig::OPTION_KEY; ?>[holidays]"
-                            rows="6" class="large-text"
-                            placeholder="New Year's Day&#10;MLK Jr. Day&#10;..."><?php echo esc_textarea($config['holidays']); ?></textarea>
-                        <p class="description">One holiday per line. Shown for locations with altHours enabled.</p>
-                    </td>
-                </tr>
-            </table>
-            <?php submit_button(); ?>
-        </form>
+        <div class="neumo-state-config">
+            <div class="neumo-config-header">
+                <h2>State Configuration</h2>
+                <p>Configure state-specific text for kiosk location templates. The preview below updates as you type.</p>
+            </div>
+
+            <div class="neumo-config-layout">
+                <!-- Live Preview -->
+                <div class="neumo-preview-panel">
+                    <div class="neumo-preview-label">Live Preview</div>
+                    <div class="neumo-preview-card">
+                        <p class="neumo-preview-address">123 Main St., Anytown, ST 12345</p>
+                        <p>Located inside the Sample Store,
+                            <span class="neumo-token" data-field="program_name" title="Program Name">the self-service <span id="preview-program-name"><?php echo esc_html($config['program_name'] ?: '___'); ?></span> kiosk</span>
+                            <span class="neumo-token" data-field="description" title="Description"><span id="preview-description"><?php echo esc_html($config['description']); ?></span></span>
+                        </p>
+                        <p><span class="neumo-token" data-field="instructions" title="Instructions"><span id="preview-instructions"><?php echo esc_html($config['instructions']); ?></span></span>
+                            <strong>credit card</strong> or <strong>debit card</strong>, and your registration form and
+                            <span class="neumo-token" data-field="decal_term" title="Registration Term"><span id="preview-decal-term"><?php echo esc_html($config['decal_term']); ?></span></span>
+                            prints immediately.</p>
+                        <p>Questions? <a href="#"><span class="neumo-token" data-field="faq_text" title="FAQ Link Text"><span id="preview-faq-text"><?php echo esc_html($config['faq_text']); ?></span></span></a></p>
+                        <p><strong><span class="neumo-token" data-field="tagline" title="Tagline"><span id="preview-tagline"><?php echo esc_html($config['tagline']); ?></span></span></strong></p>
+                    </div>
+                    <p class="neumo-preview-hint">Highlighted sections correspond to the fields on the right. Per-location data (store name, address, hours, payment methods) comes from shortcode attributes.</p>
+                </div>
+
+                <!-- Form Fields -->
+                <div class="neumo-form-panel">
+                    <form method="post" action="options.php">
+                        <?php settings_fields('iti_kiosk_state_config_group'); ?>
+
+                        <div class="neumo-field-group">
+                            <label for="program_name">Program Name</label>
+                            <input type="text" id="program_name" name="<?php echo $key; ?>[program_name]"
+                                value="<?php echo esc_attr($config['program_name']); ?>"
+                                placeholder="e.g. Florida MV Express"
+                                data-preview="preview-program-name" data-fallback="___" />
+                        </div>
+
+                        <div class="neumo-field-group">
+                            <label for="description">Kiosk Description</label>
+                            <textarea id="description" name="<?php echo $key; ?>[description]" rows="2"
+                                placeholder="is a fast, easy way to renew vehicle registration..."
+                                data-preview="preview-description"><?php echo esc_textarea($config['description']); ?></textarea>
+                            <span class="neumo-field-hint">Follows "the self-service {Program Name} kiosk" — don't repeat that here.</span>
+                        </div>
+
+                        <div class="neumo-field-group">
+                            <label for="instructions">Usage Instructions</label>
+                            <textarea id="instructions" name="<?php echo $key; ?>[instructions]" rows="2"
+                                placeholder="Simply scan your registration renewal notice..."
+                                data-preview="preview-instructions"><?php echo esc_textarea($config['instructions']); ?></textarea>
+                            <span class="neumo-field-hint">Payment methods (cash/credit/debit) are appended automatically per location.</span>
+                        </div>
+
+                        <div class="neumo-field-group">
+                            <label for="decal_term">Registration Term</label>
+                            <input type="text" id="decal_term" name="<?php echo $key; ?>[decal_term]"
+                                value="<?php echo esc_attr($config['decal_term']); ?>"
+                                placeholder="license plate decal"
+                                data-preview="preview-decal-term" />
+                            <span class="neumo-field-hint">e.g. "license plate decal", "registration sticker", "decal"</span>
+                        </div>
+
+                        <div class="neumo-field-group">
+                            <label for="tagline">Tagline</label>
+                            <input type="text" id="tagline" name="<?php echo $key; ?>[tagline]"
+                                value="<?php echo esc_attr($config['tagline']); ?>"
+                                placeholder="Renew. Print. Go!"
+                                data-preview="preview-tagline" />
+                        </div>
+
+                        <div class="neumo-field-row">
+                            <div class="neumo-field-group neumo-field-half">
+                                <label for="faq_url">FAQ Page URL</label>
+                                <input type="text" id="faq_url" name="<?php echo $key; ?>[faq_url]"
+                                    value="<?php echo esc_attr($config['faq_url']); ?>"
+                                    placeholder="/faq" />
+                            </div>
+                            <div class="neumo-field-group neumo-field-half">
+                                <label for="faq_text">FAQ Link Text</label>
+                                <input type="text" id="faq_text" name="<?php echo $key; ?>[faq_text]"
+                                    value="<?php echo esc_attr($config['faq_text']); ?>"
+                                    placeholder="Visit our FAQ Page"
+                                    data-preview="preview-faq-text" />
+                            </div>
+                        </div>
+
+                        <div class="neumo-field-group">
+                            <label for="holidays">Holiday Closures</label>
+                            <textarea id="holidays" name="<?php echo $key; ?>[holidays]" rows="5"
+                                placeholder="New Year's Day&#10;MLK Jr. Day&#10;..."><?php echo esc_textarea($config['holidays']); ?></textarea>
+                            <span class="neumo-field-hint">One holiday per line. Shown for locations with alternate hours enabled.</span>
+                        </div>
+
+                        <?php submit_button('Save Configuration'); ?>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('[data-preview]').forEach(function(input) {
+                var targetId = input.getAttribute('data-preview');
+                var fallback = input.getAttribute('data-fallback') || '';
+                var target = document.getElementById(targetId);
+                if (!target) return;
+
+                input.addEventListener('input', function() {
+                    target.textContent = input.value || fallback;
+                });
+            });
+
+            // Highlight corresponding token when a field is focused
+            document.querySelectorAll('.neumo-field-group input, .neumo-field-group textarea').forEach(function(input) {
+                input.addEventListener('focus', function() {
+                    var previewId = input.getAttribute('data-preview');
+                    if (!previewId) return;
+                    var token = document.querySelector('.neumo-token[data-field="' + input.id + '"]');
+                    if (token) token.classList.add('neumo-token-active');
+                });
+                input.addEventListener('blur', function() {
+                    document.querySelectorAll('.neumo-token-active').forEach(function(t) {
+                        t.classList.remove('neumo-token-active');
+                    });
+                });
+            });
+        });
+        </script>
         <?php
     }
 
