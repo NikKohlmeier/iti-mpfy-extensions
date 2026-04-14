@@ -16,3 +16,9 @@
 .mpfy-mll-l-heading {
 	z-index: 1;
 }
+.leaflet-control-attribution a {
+	color: #0D47A1 !important;
+}
+.st-label {
+	color: #333333 !important;
+}

@@ -76,14 +76,45 @@ document.addEventListener('DOMContentLoaded', () => {
 		const mpfySearchRadiusDisplay = document.querySelector('[name="mpfy_search_radius"]');
 		if (mpfySearchRadiusDisplay) mpfySearchRadiusDisplay.title = 'Search radius';
 
-		// Give the hidden pin links content
+		// Hide pin links from AT — they are visual markers only;
+		// locations are accessible via the accordion and popup UI
 		const mpfyPins = document.querySelectorAll('.mpfy-pin');
-		if (mpfyPins) mpfyPins.forEach((pin) => { pin.innerText = 'Kiosk'; });
+		if (mpfyPins) mpfyPins.forEach((pin) => {
+			pin.setAttribute('aria-hidden', 'true');
+			pin.setAttribute('tabindex', '-1');
+		});
+
+		// Give the nav anchor to #map a unique accessible name
+		const mapNavLink = document.querySelector('a[href$="#map"][aria-current="page"]');
+		if (mapNavLink) {
+			mapNavLink.setAttribute('aria-label', 'Home - go to map section');
+		}
+
+		// Give all FAQ links a descriptive accessible name (acronym alone is suspicious)
+		const faqLinks = document.querySelectorAll('a[href$="/faq/"]');
+		faqLinks.forEach(link => {
+			link.setAttribute('aria-label', 'Frequently Asked Questions');
+		});
+
+		// Give the WPFront Scroll Top button an accessible name (plugin leaves it blank)
+		const scrollTopBtn = document.querySelector('#wpfront-scroll-top-container');
+		if (scrollTopBtn) {
+			scrollTopBtn.setAttribute('aria-label', 'Scroll to top');
+		}
 
 		// Give find my location tool content
 		const mpfyFindMe = document.querySelector('.mpfy-map-current-location-icon');
 		if (mpfyFindMe) {
 			mpfyFindMe.setAttribute('aria-label', 'Find my location');
+		}
+
+		// Hide the Leaflet Control Locate stealth button from AT — Mapify intentionally
+		// orphans this <a> in the DOM via StealthLocateControl, so it should not be
+		// reachable by screen readers or keyboard navigation
+		const leafletLocateBtn = document.querySelector('a.leaflet-bar-part.leaflet-bar-part-single');
+		if (leafletLocateBtn) {
+			leafletLocateBtn.setAttribute('aria-hidden', 'true');
+			leafletLocateBtn.setAttribute('tabindex', '-1');
 		}
 
 		// Give zoom controls content
@@ -115,6 +146,25 @@ document.addEventListener('DOMContentLoaded', () => {
 		// Set tabindex to 0 for focusable elements
 		focusableElements.forEach(el => el.setAttribute('tabindex', 0));
 
+		// Add role and aria-expanded to accordion headers
+		accordionHeaders.forEach(header => {
+			header.setAttribute('role', 'button');
+			header.setAttribute('aria-expanded', 'false');
+			header.addEventListener('click', () => {
+				setTimeout(() => {
+					const isExpanded = header.closest('.mpfy-mll-location')?.classList.contains('active');
+					header.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+				}, 50);
+			});
+		});
+
+		// Add role and label to the custom selecter widget (a <div> with tabindex needs an explicit role)
+		const selecterEl = document.querySelectorAll('.mpfy-search-radius .selecter')[1];
+		if (selecterEl) {
+			selecterEl.setAttribute('role', 'listbox');
+			selecterEl.setAttribute('aria-label', 'Search radius distance');
+		}
+
 		// Set tabindex to 0 for accordion buttons
 		const accordionButtons = document.querySelectorAll('.mpfy-mll-l-buttons a');
 		if (accordionButtons) accordionButtons.forEach(el => el.setAttribute('tabindex', 0));
@@ -123,6 +173,13 @@ document.addEventListener('DOMContentLoaded', () => {
 		// Need the page to flow to the canvas, then direct to the form input
 		const mapCanvas = document.querySelector('#mpfy-map-0');
 		if (mapCanvas) mapCanvas.setAttribute('tabindex', 0);
+
+		// Add role and label to the Leaflet canvas (Leaflet sets its own tabindex on this element)
+		const mapCanvasEl = document.querySelector('#mpfy-canvas-0');
+		if (mapCanvasEl) {
+			mapCanvasEl.setAttribute('role', 'application');
+			mapCanvasEl.setAttribute('aria-label', 'Interactive map');
+		}
 
 		// Set tabindex to -1 for map pins
 		const mapPins = document.querySelectorAll('.leaflet-marker-icon');
