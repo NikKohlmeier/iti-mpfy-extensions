@@ -79,7 +79,7 @@ class LocationShortcode {
         $config = StateConfig::get_all();
 
         $program_label = $config['program_name']
-            ? "the self-service {$config['program_name']} kiosk"
+            ? "the self-service {$config['program_name']}"
             : "the self-service kiosk";
         $description   = esc_html($config['description']);
         $instructions  = esc_html($config['instructions']);

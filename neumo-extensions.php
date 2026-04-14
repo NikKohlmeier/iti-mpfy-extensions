@@ -164,7 +164,7 @@ class NeumoExtensions {
                     <div class="neumo-preview-card">
                         <p class="neumo-preview-address">123 Main St., Anytown, ST 12345</p>
                         <p>Located inside the Sample Store,
-                            <span class="neumo-token" data-field="program_name" title="Program Name">the self-service <span id="preview-program-name"><?php echo esc_html($config['program_name'] ?: '___'); ?></span> kiosk</span>
+                            <span class="neumo-token" data-field="program_name" title="Program Name">the self-service <span id="preview-program-name"><?php echo esc_html($config['program_name'] ?: 'kiosk'); ?></span></span>
                             <span class="neumo-token" data-field="description" title="Description"><span id="preview-description"><?php echo esc_html($config['description']); ?></span></span>
                         </p>
                         <p><span class="neumo-token" data-field="instructions" title="Instructions"><span id="preview-instructions"><?php echo esc_html($config['instructions']); ?></span></span>
@@ -186,8 +186,8 @@ class NeumoExtensions {
                             <label for="program_name">Program Name</label>
                             <input type="text" id="program_name" name="<?php echo $key; ?>[program_name]"
                                 value="<?php echo esc_attr($config['program_name']); ?>"
-                                placeholder="e.g. Florida MV Express"
-                                data-preview="preview-program-name" data-fallback="___" />
+                                placeholder="e.g. Florida MV Express kiosk"
+                                data-preview="preview-program-name" data-fallback="kiosk" />
                         </div>
 
                         <div class="neumo-field-group">

@@ -152,22 +152,14 @@
     }
 
     .neumo-config-layout {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
+        display: flex;
+        flex-direction: column;
         gap: 32px;
-        align-items: start;
-    }
-
-    @media (max-width: 1024px) {
-        .neumo-config-layout {
-            grid-template-columns: 1fr;
-        }
     }
 
     /* Live Preview Panel */
     .neumo-preview-panel {
-        position: sticky;
-        top: 40px;
+        max-width: 50%;
     }
 
     .neumo-preview-label {
