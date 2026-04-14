@@ -203,7 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		// Add role and label to the Leaflet canvas (Leaflet sets its own tabindex on this element)
 		const mapCanvasEl = document.querySelector('#mpfy-canvas-0');
 		if (mapCanvasEl) {
-			mapCanvasEl.setAttribute('role', 'application');
+			mapCanvasEl.setAttribute('role', 'img');
 			mapCanvasEl.setAttribute('aria-label', 'Interactive map');
 		}
 
