@@ -172,8 +172,8 @@ class ITIMapifyExtensions {
                         <textarea id="description"
                             name="<?php echo StateConfig::OPTION_KEY; ?>[description]"
                             rows="3" class="large-text"
-                            placeholder="the self-service kiosk is a fast, easy way to..."><?php echo esc_textarea($config['description']); ?></textarea>
-                        <p class="description">Appears after "Located inside the {Store Name}," — describes what the kiosk does.</p>
+                            placeholder="is a fast, easy way to renew vehicle registration..."><?php echo esc_textarea($config['description']); ?></textarea>
+                        <p class="description">Appears after "Located inside the {Store Name}, the self-service {Program Name} kiosk" — do not include "the self-service kiosk" here.</p>
                     </td>
                 </tr>
                 <tr>

@@ -9,7 +9,7 @@ class StateConfig {
 
     const DEFAULTS = array(
         'program_name'  => '',
-        'description'   => 'the self-service kiosk is a fast, easy way to renew vehicle registration and license plate decals and print them on the spot!',
+        'description'   => 'is a fast, easy way to renew vehicle registration and license plate decals and print them on the spot!',
         'instructions'  => 'Simply scan your registration renewal notice or type in your license plate number, pay your fees via',
         'tagline'       => 'Renew. Print. Go!',
         'faq_url'       => '/faq',

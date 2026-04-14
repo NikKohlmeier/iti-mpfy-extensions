@@ -1,6 +1,6 @@
 # ITI Mapify Extensions [itimpfy] Plugin
 
-***Current features**: Shortcode Templates, Accessibility Injection, Category Filter*
+***Current features**: Shortcode Templates, State Configuration, Accessibility Injection, Category Filter*
 
 ## Objective
 ***Shortcode Templates***
@@ -12,11 +12,29 @@ Previously, HTML was added in the post description in the rich text editors. Thi
 - Updates to the rich text having unexpected effects on the layout, such as tables
 - Diminished readability
 
+***State Configuration***
+
+Configure state-specific kiosk branding and content from WP Admin without editing plugin files. Settings include:
+- **Program Name** — e.g. "Florida MV Express", "MVD Direct"
+- **Kiosk Description** — what the kiosk does
+- **Usage Instructions** — how to use the kiosk (payment methods appended automatically)
+- **Tagline** — e.g. "Renew. Print. Go!"
+- **FAQ URL & Link Text**
+- **Holiday Closures** — shown for locations with alternate hours
+
+All settings have sensible defaults. Plugin updates never overwrite state-specific content since it's stored in the WordPress database.
+
+Go to **WP Admin > ITI Mapify Extensions > State Config** to configure.
+
 ***Accessibility Injection***
 
 Improve site readability and navigation for users on assistive technology
 - Injects labels (hidden) and submit button for search form
 - Improves form navigation with `tabindex`
+- Adds ARIA roles and labels to map elements (selecter, canvas, accordion headers)
+- Hides non-interactive elements from assistive technology
+- Fixes contrast on map attribution and ShareThis labels
+- Tracks `aria-expanded` state on accordion headers
 
 ***Category Filter***
 
@@ -28,6 +46,7 @@ Filter map locations based on category (Location Tag) in order to display county
 No code changes are required. Simply install the plugin
 - .zip upload from the GUI
 - in the plugins folder via SFTP
+- via WP Admin auto-update (requires GitHub release)
 
 ## Shortcode Examples & Explanation
 
@@ -85,7 +104,7 @@ Locations need to have a `Location Tag` set up
 - Go to the map locations and give set the `Location Tag` on the desired location(s)
 - Add a new page where the map will be rendered
   - This will show up in the options in the Category Filter dropdown
-- Loop through form filter options with Javascrips to remove all undesired items
+- Loop through form filter options with JavaScript to remove all undesired items
   - Fired ONLY on map pages you DON'T want to filter
 
     *So put the script in the BB non-global settings*
