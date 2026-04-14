@@ -314,6 +314,10 @@ document.addEventListener('DOMContentLoaded', () => {
 							popup.focus();
 
 							const exitButton = popup.querySelector('.mpfy-p-close');
+							if (exitButton) {
+								exitButton.setAttribute('aria-label', 'Close');
+								exitButton.setAttribute('role', 'button');
+							}
 							// Add event listener to close the popup
 							if (exitButton) {
 								document.addEventListener('keydown', function (e) {
@@ -337,6 +341,16 @@ document.addEventListener('DOMContentLoaded', () => {
 					break;
 			}
 		});
+
+		// Watch for popup open (mouse clicks, not just keyboard) and label the close button
+		const popupObserver = new MutationObserver(() => {
+			const closeBtn = document.querySelector('.mpfy-p-popup-active .mpfy-p-close');
+			if (closeBtn && !closeBtn.getAttribute('aria-label')) {
+				closeBtn.setAttribute('aria-label', 'Close');
+				closeBtn.setAttribute('role', 'button');
+			}
+		});
+		popupObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 
 	}, mainTimeout)
 });
