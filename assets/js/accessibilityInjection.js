@@ -342,12 +342,24 @@ document.addEventListener('DOMContentLoaded', () => {
 			}
 		});
 
-		// Watch for popup open (mouse clicks, not just keyboard) and label the close button
+		// Watch for popup open (mouse clicks, not just keyboard) and fix a11y issues
 		const popupObserver = new MutationObserver(() => {
-			const closeBtn = document.querySelector('.mpfy-p-popup-active .mpfy-p-close');
+			const popup = document.querySelector('.mpfy-p-popup-active');
+			if (!popup) return;
+
+			const closeBtn = popup.querySelector('.mpfy-p-close');
 			if (closeBtn && !closeBtn.getAttribute('aria-label')) {
 				closeBtn.setAttribute('aria-label', 'Close');
 				closeBtn.setAttribute('role', 'button');
+			}
+
+			// Downgrade h1 to h2 inside popup (page already has an h1)
+			const popupH1 = popup.querySelector('.mpfy-title h1');
+			if (popupH1) {
+				const h2 = document.createElement('h2');
+				while (popupH1.firstChild) h2.appendChild(popupH1.firstChild);
+				Array.from(popupH1.attributes).forEach(attr => h2.setAttribute(attr.name, attr.value));
+				popupH1.replaceWith(h2);
 			}
 		});
 		popupObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
