@@ -161,8 +161,21 @@ document.addEventListener('DOMContentLoaded', () => {
 		// Add role and label to the custom selecter widget (a <div> with tabindex needs an explicit role)
 		const selecterEl = document.querySelectorAll('.mpfy-search-radius .selecter')[1];
 		if (selecterEl) {
-			selecterEl.setAttribute('role', 'listbox');
+			selecterEl.setAttribute('role', 'combobox');
 			selecterEl.setAttribute('aria-label', 'Search radius distance');
+			selecterEl.setAttribute('aria-expanded', 'false');
+
+			// Hide the underlying <select> from AT (it's visually hidden but still in the tree)
+			const hiddenSelect = selecterEl.querySelector('select');
+			if (hiddenSelect) hiddenSelect.setAttribute('aria-hidden', 'true');
+
+			// Track expanded state when selecter opens/closes
+			selecterEl.addEventListener('click', () => {
+				setTimeout(() => {
+					const isOpen = selecterEl.classList.contains('open');
+					selecterEl.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+				}, 50);
+			});
 		}
 
 		// Set tabindex to 0 for accordion buttons
