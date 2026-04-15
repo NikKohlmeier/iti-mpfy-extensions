@@ -62,39 +62,137 @@ class NeumoExtensions {
         echo '<div class="wrap">';
         echo '<div class="neumo-page-header"><img src="' . esc_url($icon_url) . '" alt="Neumo" class="neumo-header-icon" /><h1>Neumo Extensions</h1></div>';
 
-        // Add tabs for different sections
-        $active_tab = isset($_GET['tab']) ? $_GET['tab'] : 'shortcodes';
-        
-        echo '<h2 class="nav-tab-wrapper">';
-        echo '<a href="?page=neumo-extensions&tab=shortcodes" class="nav-tab ' . ($active_tab == 'shortcodes' ? 'nav-tab-active' : '') . '">Shortcodes</a>';
-        echo '<a href="?page=neumo-extensions&tab=location-filter" class="nav-tab ' . ($active_tab == 'location-filter' ? 'nav-tab-active' : '') . '">Location Filter</a>';
-        echo '<a href="?page=neumo-extensions&tab=accessibility-injection" class="nav-tab ' . ($active_tab == 'accessibility-injection' ? 'nav-tab-active' : '') . '">Accessibility Injection</a>';
-        echo '<a href="?page=neumo-extensions&tab=state-config" class="nav-tab ' . ($active_tab == 'state-config' ? 'nav-tab-active' : '') . '">State Config</a>';
-        echo '</h2>';
+        $active_tab = isset($_GET['tab']) ? $_GET['tab'] : 'about';
+
+        echo '<div class="neumo-tabs">';
+        echo '<a href="?page=neumo-extensions&tab=about" class="neumo-tab ' . ($active_tab == 'about' ? 'neumo-tab-active' : '') . '">About</a>';
+        echo '<a href="?page=neumo-extensions&tab=state-config" class="neumo-tab ' . ($active_tab == 'state-config' ? 'neumo-tab-active' : '') . '">State Config</a>';
+        echo '<a href="?page=neumo-extensions&tab=location-filter" class="neumo-tab ' . ($active_tab == 'location-filter' ? 'neumo-tab-active' : '') . '">Location Filter</a>';
+        echo '</div>';
 
         echo '<div class="neumo-admin-content">';
 
-        if ($active_tab == 'shortcodes') {
-            $this->display_shortcodes_documentation();
-        } elseif ($active_tab == 'location-filter') {
-            $this->display_location_filter_settings();
-        } elseif ($active_tab == 'accessibility-injection') {
-            $this->display_accessibility_injection_settings();
+        if ($active_tab == 'about') {
+            $this->display_about_page();
         } elseif ($active_tab == 'state-config') {
             $this->display_state_config_settings();
+        } elseif ($active_tab == 'location-filter') {
+            $this->display_location_filter_settings();
         }
 
         echo '</div></div>';
     }
 
-    private function display_shortcodes_documentation() {
-        $readme_file = plugin_dir_path(__FILE__) . 'README.md';
-        if (file_exists($readme_file)) {
-            $readme_content = file_get_contents($readme_file);
-            echo $this->parsedown->text($readme_content);
-        } else {
-            echo '<p>Shortcode documentation not found.</p>';
-        }
+    private function display_about_page() {
+        $version = '3.0.0';
+        ?>
+        <div class="neumo-about">
+            <div class="neumo-about-hero">
+                <div class="neumo-about-hero-text">
+                    <h2>Neumo Extensions <span class="neumo-version">v<?php echo $version; ?></span></h2>
+                    <p>Extends Mapify with state-configurable templates, accessibility compliance, and location filtering across all kiosk sites.</p>
+                </div>
+            </div>
+
+            <div class="neumo-features-grid">
+                <div class="neumo-feature-card">
+                    <span class="neumo-feature-icon dashicons dashicons-admin-generic"></span>
+                    <h3>State Configuration</h3>
+                    <p>Configure program name, descriptions, instructions, taglines, and holiday closures per state from the <a href="?page=neumo-extensions&tab=state-config">State Config</a> tab. Content is stored in the database — plugin updates never overwrite it.</p>
+                </div>
+
+                <div class="neumo-feature-card">
+                    <span class="neumo-feature-icon dashicons dashicons-universal-access-alt"></span>
+                    <h3>Accessibility</h3>
+                    <p>Automatically injects ARIA roles, labels, keyboard navigation, and focus management into Mapify's map interface. Fixes contrast issues, heading hierarchy, and ensures LevelAccess / WCAG 2.2 AA compliance.</p>
+                </div>
+
+                <div class="neumo-feature-card">
+                    <span class="neumo-feature-icon dashicons dashicons-editor-code"></span>
+                    <h3>Shortcode Templates</h3>
+                    <p>Three shortcodes generate consistent HTML for kiosk locations, replacing manual HTML entry in the editor. State-specific content is pulled from State Config automatically.</p>
+                </div>
+
+                <div class="neumo-feature-card">
+                    <span class="neumo-feature-icon dashicons dashicons-location-alt"></span>
+                    <h3>Location Filter</h3>
+                    <p>Filter map locations by category (Location Tag) to display county or store-specific locations on individual pages while maintaining a single shared map. Configure in the <a href="?page=neumo-extensions&tab=location-filter">Location Filter</a> tab.</p>
+                </div>
+            </div>
+
+            <div class="neumo-docs-section">
+                <h2>Shortcode Reference</h2>
+
+                <div class="neumo-doc-card">
+                    <h3>neumo_location_main</h3>
+                    <p>Generates the full kiosk detail view (popup content). Reads state-specific text from State Config.</p>
+                    <table class="neumo-params-table">
+                        <thead><tr><th>Parameter</th><th>Description</th><th>Example</th></tr></thead>
+                        <tbody>
+                            <tr><td><code>name</code></td><td>Store/location name</td><td><code>name="Publix Plaza"</code></td></tr>
+                            <tr><td><code>address</code></td><td>Full address, comma-separated</td><td><code>address="123 Main St., Tampa, FL 33601"</code></td></tr>
+                            <tr><td><code>hours</code></td><td>Hours separated by semicolons</td><td><code>hours="Mon-Fri: 7am-9pm;Sat-Sun: 8am-6pm"</code></td></tr>
+                            <tr><td><code>cash</code></td><td>Location accepts cash (presence = true)</td><td><code>cash</code></td></tr>
+                            <tr><td><code>altHours</code></td><td>Show holiday closure list (presence = true)</td><td><code>altHours="true"</code></td></tr>
+                        </tbody>
+                    </table>
+                    <div class="neumo-code-block"><code>[neumo_location_main name="Publix Plaza" address="123 Main St., Tampa, FL 33601" hours="Mon-Sun: 7am-9pm" cash altHours="true"]</code></div>
+                    <p class="neumo-doc-note">Legacy shortcode name <code>itimpfy_location_main</code> still works.</p>
+                </div>
+
+                <div class="neumo-doc-card">
+                    <h3>neumo_location_short_description</h3>
+                    <p>Generates the accordion list view — address and hours.</p>
+                    <table class="neumo-params-table">
+                        <thead><tr><th>Parameter</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr><td><code>address</code></td><td>Full address, comma-separated</td></tr>
+                            <tr><td><code>hours</code></td><td>Hours separated by semicolons</td></tr>
+                        </tbody>
+                    </table>
+                    <div class="neumo-code-block"><code>[neumo_location_short_description address="123 Main St., Tampa, FL 33601" hours="Mon-Sun: 7am-9pm"]</code></div>
+                </div>
+
+                <div class="neumo-doc-card">
+                    <h3>neumo_location_tooltip</h3>
+                    <p>Generates the map pin hover tooltip — address and payment options.</p>
+                    <table class="neumo-params-table">
+                        <thead><tr><th>Parameter</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr><td><code>address</code></td><td>Full address</td></tr>
+                            <tr><td><code>cash</code></td><td>Location accepts cash (presence = true)</td></tr>
+                        </tbody>
+                    </table>
+                    <div class="neumo-code-block"><code>[neumo_location_tooltip address="123 Main St., Tampa, FL 33601" cash]</code></div>
+                </div>
+            </div>
+
+            <div class="neumo-docs-section">
+                <h2>Location Filter Setup</h2>
+                <div class="neumo-doc-card">
+                    <h3>How it works</h3>
+                    <p>The location filter lets you show a subset of map locations on specific pages (e.g., show only Miami-Dade kiosks on the Miami page) while all locations share a single Mapify map.</p>
+                    <ol class="neumo-steps">
+                        <li>
+                            <strong>Create Location Tags</strong> — In <em>MapifyPro &gt; Location Tags</em>, create tags for each group (e.g., "Miami-Dade", "Broward"). Each tag needs a Title, Slug, and Description. The Description appears in the filter dropdown on the front end.
+                        </li>
+                        <li>
+                            <strong>Tag your locations</strong> — Edit each Map Location and assign the appropriate Location Tag in the sidebar.
+                        </li>
+                        <li>
+                            <strong>Create pages</strong> — Create a WordPress page for each filtered view (e.g., "Miami Kiosks"). The Mapify map shortcode goes on each page.
+                        </li>
+                        <li>
+                            <strong>Map pages to tags</strong> — In the <a href="?page=neumo-extensions&tab=location-filter">Location Filter</a> tab, pair each page with its Location Tag.
+                        </li>
+                        <li>
+                            <strong>Filter runs automatically</strong> — When a visitor hits a mapped page, the plugin automatically selects the correct tag in Mapify's filter, showing only the matching locations.
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+        <?php
     }
 
     private function display_location_filter_settings() {
@@ -103,48 +201,6 @@ class NeumoExtensions {
         do_settings_sections('neumo-extensions');
         submit_button();
         echo '</form>';
-    }
-
-    private function display_accessibility_injection_settings() {
-        $html = <<<HTML
-        <h2>Accessibility Injection Notes</h2>
-        <h3>Problem</h3>
-        <p>
-            Mapify does not include form labels, tags, or tabindex attributes for accessibility in some cases.
-            Google and other search engines look for these items and they are caught when performing
-            accessibility audits. First, this functionality was added to the site through simple js
-            into the WP Admin. But, has been moved here for better visibility and consistency
-        </p>
-        <h3>Purpose</h3>
-        <p>To add:</p>
-        <ul>
-            <li>
-                <h4>Form labels</h4>
-                <p>
-                    Some of Mapify's form elements don't have labels. We needed to create labels and attach them
-                    to the form elements. The form was missing a submit button, so that is added too.
-                </p>
-            </li>
-            <li>
-                <h4>Tag content</h4>
-                <p>
-                    Elements such as the hidden kiosk links didn't have text content, so we loop through all of them
-                    and give them  the content 'Kiosk'. Google complained about that one in particular.
-                </p>
-            </li>
-            <li>
-                <h4>Tabindex</h4>
-                <p>
-                    Tabindex and keyboard controls are added. The script looks for the popup to load, then focuses 
-                    the user there. Then the user can tab through the popup and hit esc as an alternative way to exit. 
-                    The form itself was a little tricky because we're applying some row-reverse flex magic, so we define 
-                    what the form's order should look like, then loop through and apply tabindex.
-                </p>
-            </li>
-            <em>NOTE: This feature works best when the accordion below the map is enabled via Mapify settings.</em>
-        </ul>
-    HTML;
-        echo $html;        
     }
 
     private function display_state_config_settings() {
@@ -285,7 +341,7 @@ class NeumoExtensions {
     }
 
     public function enqueue_admin_styles() {
-        wp_enqueue_style('neumo-extensions-admin', plugin_dir_url(__FILE__) . 'assets/css/admin-styles.css', array(), '3.0.0');
+        wp_enqueue_style('neumo-extensions-admin', plugin_dir_url(__FILE__) . 'assets/css/admin-styles.css', array(), '3.0.1');
     }
 }
 
