@@ -199,7 +199,9 @@ class NeumoExtensions {
         echo '<form method="post" action="options.php">';
         settings_fields('neumo_extensions_options');
         do_settings_sections('neumo-extensions');
-        submit_button();
+        echo '<div class="neumo-filter-actions">';
+        submit_button('Save Changes', 'primary', 'submit', false);
+        echo '</div>';
         echo '</form>';
     }
 
@@ -341,7 +343,7 @@ class NeumoExtensions {
     }
 
     public function enqueue_admin_styles() {
-        wp_enqueue_style('neumo-extensions-admin', plugin_dir_url(__FILE__) . 'assets/css/admin-styles.css', array(), '3.0.1');
+        wp_enqueue_style('neumo-extensions-admin', plugin_dir_url(__FILE__) . 'assets/css/admin-styles.css', array(), '3.0.2');
     }
 }
 

@@ -126,6 +126,88 @@
     font-weight: 600;
 }
 
+/* Location Filter Form */
+.toplevel_page_neumo-extensions .form-table {
+    max-width: 100%;
+}
+
+.toplevel_page_neumo-extensions .form-table th,
+.toplevel_page_neumo-extensions .form-table td {
+    display: block;
+    width: 80%;
+    padding-left: 0;
+}
+
+.toplevel_page_neumo-extensions .form-table th {
+    padding-bottom: 8px;
+}
+
+.toplevel_page_neumo-extensions .location-tag-map-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.toplevel_page_neumo-extensions .location-tag-map-row select {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+    width: auto;
+}
+
+.toplevel_page_neumo-extensions .location-tag-map-row .remove-location-tag {
+    flex-shrink: 0;
+}
+
+/* Add + Save buttons on same line, different colors */
+.toplevel_page_neumo-extensions #add-location-tag {
+    margin-top: 12px;
+}
+
+.toplevel_page_neumo-extensions .submit {
+    display: inline-block;
+    margin-top: 0;
+    padding-top: 0;
+}
+
+.toplevel_page_neumo-extensions #add-location-tag,
+.toplevel_page_neumo-extensions .submit input[type='submit'] {
+    vertical-align: middle;
+}
+
+.toplevel_page_neumo-extensions .remove-location-tag {
+    background-color: var(--neumo-lilac) !important;
+    color: var(--neumo-navy) !important;
+}
+
+.toplevel_page_neumo-extensions .remove-location-tag:hover {
+    background-color: var(--neumo-purple) !important;
+    color: var(--neumo-white) !important;
+}
+
+.toplevel_page_neumo-extensions #add-location-tag {
+    background-color: var(--neumo-navy) !important;
+    color: var(--neumo-white) !important;
+}
+
+.toplevel_page_neumo-extensions #add-location-tag:hover {
+    background-color: var(--neumo-purple) !important;
+}
+
+.toplevel_page_neumo-extensions .neumo-admin-content form {
+    padding-bottom: 24px;
+}
+
+.neumo-filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--neumo-lilac);
+}
+
 .toplevel_page_neumo-extensions .description {
     color: var(--neumo-text-muted);
 }
@@ -146,6 +228,7 @@
     width: 36px;
     height: 36px;
     border-radius: 6px;
+    margin-left: 6px;
 }
 
 /* State Config Layout */
