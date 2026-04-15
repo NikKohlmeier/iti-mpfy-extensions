@@ -13,9 +13,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	// Add id and title to an element
 	function addIdAndTitleToElement(query, id, title) {
-		element = document.querySelector(query);
+		const element = document.querySelector(query);
+		if (!element) return null;
 		element.id = id;
 		element.title = title;
+		return element;
 	}
 
 	setTimeout(() => {
@@ -34,7 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 		// Give search dropdown toggle innerText
 		const mpfySearchFieldDropdownToggle = document.querySelector('.mpfy-search-field-dropdown-toggle');
-		mpfySearchFieldDropdownToggle.innerText = 'Label';
+		if (mpfySearchFieldDropdownToggle) mpfySearchFieldDropdownToggle.innerText = 'Label';
 
 		// Handle search input
 		const mpfySearchLabel = createLabelWithAtts(
@@ -249,6 +251,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 			// mpfy-mll
 			const mapifyAccordionContainer = document.querySelector('.mpfy-mll');
+			if (!mapifyAccordionContainer) return;
 			const accordionHidden = mapifyAccordionContainer.style.display === 'none';
 			// console.log('accordionHidden:', accordionHidden);
 
