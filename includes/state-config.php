@@ -16,6 +16,7 @@ class StateConfig {
         'faq_text'      => 'Visit our FAQ Page',
         'decal_term'    => 'license plate decal',
         'holidays'      => "New Year's Day\nMLK Jr. Day\nPresident's Day\nMemorial Day\nJuneteenth\nIndependence Day\nLabor Day\nColumbus Day\nVeteran's Day\nThanksgiving\nChristmas Day",
+        'filter_in_tab_order' => '0',
     );
 
     public function __construct() {
@@ -40,6 +41,7 @@ class StateConfig {
         $clean['faq_text']     = sanitize_text_field($input['faq_text'] ?? '');
         $clean['decal_term']   = sanitize_text_field($input['decal_term'] ?? '');
         $clean['holidays']     = sanitize_textarea_field($input['holidays'] ?? '');
+        $clean['filter_in_tab_order'] = !empty($input['filter_in_tab_order']) ? '1' : '0';
         return $clean;
     }
 

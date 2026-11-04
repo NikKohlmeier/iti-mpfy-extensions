@@ -105,6 +105,31 @@ document.addEventListener('DOMContentLoaded', () => {
 			link.setAttribute('aria-label', 'FAQ - Frequently Asked Questions');
 		});
 
+		// Give navs that share an aria-label a unique one (WCAG 1.3.1).
+		// Beaver Builder's menu module labels every nav "Navigation Menu", so the
+		// header and footer menus collide. Only navs in a duplicate group are touched.
+		const labeledNavs = {};
+		document.querySelectorAll('nav[aria-label]').forEach(nav => {
+			const label = nav.getAttribute('aria-label').trim();
+			if (label) (labeledNavs[label] = labeledNavs[label] || []).push(nav);
+		});
+		Object.keys(labeledNavs).forEach(label => {
+			const group = labeledNavs[label];
+			if (group.length < 2) return;
+			const used = {};
+			group.forEach((nav, i) => {
+				let place = '';
+				if (nav.closest('footer')) place = 'footer';
+				else if (nav.closest('header')) place = 'header';
+				else if (nav.closest('aside')) place = 'sidebar';
+				let suffix = place || String(i + 1);
+				if (used[suffix]) suffix = suffix + ' ' + (i + 1);
+				used[suffix] = true;
+				// Keeps the original label as the leading words (WCAG 2.5.3)
+				nav.setAttribute('aria-label', label + ' - ' + suffix);
+			});
+		});
+
 		// Give #map CTA buttons a unique accessible name (same text as nav link but different href)
 		const mapCTAs = document.querySelectorAll('a.fl-button[href="#map"]');
 		mapCTAs.forEach(btn => {
@@ -147,12 +172,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
 		// Define focusable elements in order of desired appearance
 		// We're displaying them flex: row-reverse; so we define the shape explicitly
+		// Category filter is opt-in per site (Neumo Extensions > State Config)
+		const settings = window.neumoA11y || {};
+		const filterSelecter = settings.filterInTabOrder
+			? document.querySelector('.mpfy-controls .mpfy-filter .selecter')
+			: null;
 		const focusableElements = [
 			document.querySelector('.mpfy-search-input'),
 			document.querySelectorAll('.mpfy-search-radius .selecter')[1],
+			filterSelecter,
 			submitButton,
 		].filter(el => el); // Filter out any null elements
-		const numberOfFormElements = 3;
+		const numberOfFormElements = focusableElements.length;
 
 		// Query all elements and concatenate them to the focusableElements array
 		const accordionHeaders = Array.from(document.querySelectorAll('.mpfy-mll-l-heading'));
@@ -196,6 +227,22 @@ document.addEventListener('DOMContentLoaded', () => {
 				setTimeout(() => {
 					const isOpen = selecterEl.classList.contains('open');
 					selecterEl.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+				}, 50);
+			});
+		}
+
+		if (filterSelecter) {
+			filterSelecter.setAttribute('role', 'combobox');
+			filterSelecter.setAttribute('aria-label', 'Filter locations by category');
+			filterSelecter.setAttribute('aria-expanded', 'false');
+
+			const hiddenFilterSelect = filterSelecter.querySelector('select');
+			if (hiddenFilterSelect) hiddenFilterSelect.setAttribute('aria-hidden', 'true');
+
+			filterSelecter.addEventListener('click', () => {
+				setTimeout(() => {
+					const isOpen = filterSelecter.classList.contains('open');
+					filterSelecter.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
 				}, 50);
 			});
 		}

@@ -2,7 +2,7 @@
 /*
 Plugin Name: Neumo Extensions
 Description: Extends Mapify functionality with shortcode templates, accessibility injection, location filtering, and state configuration
-Version: 3.0.0
+Version: 3.0.2
 Author: N.Kohlmeier
 */
 
@@ -84,7 +84,7 @@ class NeumoExtensions {
     }
 
     private function display_about_page() {
-        $version = '3.0.0';
+        $version = '3.0.2';
         ?>
         <div class="neumo-about">
             <div class="neumo-about-hero">
@@ -302,6 +302,15 @@ class NeumoExtensions {
                             <textarea id="holidays" name="<?php echo $key; ?>[holidays]" rows="5"
                                 placeholder="New Year's Day&#10;MLK Jr. Day&#10;..."><?php echo esc_textarea($config['holidays']); ?></textarea>
                             <span class="neumo-field-hint">One holiday per line. Shown for locations with alternate hours enabled.</span>
+                        </div>
+
+                        <div class="neumo-field-group">
+                            <label for="filter_in_tab_order">
+                                <input type="checkbox" id="filter_in_tab_order" name="<?php echo $key; ?>[filter_in_tab_order]" value="1"
+                                    <?php checked($config['filter_in_tab_order'], '1'); ?> />
+                                Include category filter in keyboard navigation
+                            </label>
+                            <span class="neumo-field-hint">Turn on for sites whose map shows the category filter dropdown, so keyboard users can Tab to it.</span>
                         </div>
 
                         <?php submit_button('Save Configuration'); ?>
