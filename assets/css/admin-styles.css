@@ -10,7 +10,7 @@
     --neumo-navy: #0A1128;
     --neumo-sunflower: #EFE746;
     --neumo-text: #414141;
-    --neumo-text-muted: #6b7280;
+    --neumo-text-muted: #565d6b;
     --neumo-white: #ffffff;
     --neumo-font: 'Source Sans 3', 'Source Sans Pro', sans-serif;
     --neumo-font-mono: 'Source Code Pro', 'Fira Code', monospace;
@@ -54,7 +54,7 @@
 .toplevel_page_neumo-extensions input,
 .toplevel_page_neumo-extensions select,
 .toplevel_page_neumo-extensions textarea {
-    border: 1px solid var(--neumo-lilac);
+    border: 1px solid #8c8f94; /* 3:1 against the page for form-control boundaries (WCAG 1.4.11) */
     border-radius: 5px;
     margin-right: 10px;
     font-family: var(--neumo-font);
@@ -63,9 +63,10 @@
 .toplevel_page_neumo-extensions input:focus,
 .toplevel_page_neumo-extensions select:focus,
 .toplevel_page_neumo-extensions textarea:focus {
-    border-color: var(--neumo-purple);
-    outline: none;
-    box-shadow: 0 0 0 2px var(--neumo-purple-light);
+    border-color: var(--neumo-purple-hover);
+    outline: 2px solid var(--neumo-purple-hover);
+    outline-offset: 1px;
+    box-shadow: none;
 }
 
 .toplevel_page_neumo-extensions input[type='button'],
@@ -624,3 +625,89 @@
 .neumo-steps li em {
     color: var(--neumo-text-muted);
 }
+
+/* ---- State Config: sections, wording choice, panels ---- */
+.neumo-config-form { margin-left: 0 !important; }
+.neumo-section {
+    background: var(--neumo-white);
+    border: 1px solid var(--neumo-lilac);
+    border-radius: var(--neumo-radius-xl);
+    padding: 20px 24px 8px;
+    margin: 0 0 24px;
+}
+.neumo-section > h3 { margin: 0 0 4px; color: var(--neumo-navy); font-size: 20px; }
+.neumo-section-intro { margin: 0 0 16px; color: var(--neumo-text-muted); }
+.neumo-section-note { margin: 12px 0 8px; font-size: 13px; color: var(--neumo-text-muted); line-height: 1.5; }
+
+.neumo-mode-group { border: 0; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.neumo-mode-option {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--neumo-lilac);
+    border-radius: var(--neumo-radius-lg);
+    cursor: pointer;
+    background: var(--neumo-white);
+}
+.neumo-mode-option:hover { border-color: var(--neumo-purple); }
+.neumo-mode-option:has(input:checked) { border-color: var(--neumo-purple); background: var(--neumo-purple-light); box-shadow: 0 0 0 1px var(--neumo-purple); }
+.neumo-mode-option:has(input:focus-visible) { outline: 3px solid var(--neumo-purple); outline-offset: 2px; }
+.neumo-mode-option input[type='radio'] { margin: 3px 0 0; flex: none; }
+.neumo-mode-text { display: flex; flex-direction: column; gap: 2px; }
+.neumo-mode-text strong { color: var(--neumo-navy); font-size: 15px; }
+.neumo-mode-desc { color: var(--neumo-text); font-size: 13px; line-height: 1.45; }
+
+.neumo-panel { border: 1px solid var(--neumo-lilac); border-radius: var(--neumo-radius-lg); margin: 0 0 14px; background: var(--neumo-cool-white); }
+.neumo-panel > summary {
+    cursor: pointer; padding: 14px 18px; font-weight: 600; color: var(--neumo-navy);
+    display: flex; align-items: center; gap: 10px; list-style-position: inside;
+}
+.neumo-panel > summary:focus-visible { outline: 3px solid var(--neumo-purple); outline-offset: 2px; border-radius: var(--neumo-radius-lg); }
+.neumo-panel-title { font-size: 16px; }
+.neumo-badge {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 2px 8px; border-radius: 999px; background: var(--neumo-white); color: var(--neumo-text-muted); border: 1px solid var(--neumo-lilac);
+}
+.neumo-badge[data-badge] { color: var(--neumo-text-muted); }
+.neumo-panel[open] .neumo-badge { color: var(--neumo-text-muted); }
+.neumo-panel-body { padding: 4px 18px 8px; }
+.neumo-panel-intro { margin: 0 0 14px; font-size: 13px; line-height: 1.55; color: var(--neumo-text); }
+.neumo-panel-body .neumo-preview-label { margin-top: 4px; }
+.neumo-panel-body .neumo-preview-card { margin-bottom: 20px; max-width: 640px; }
+.neumo-hint-after-row { margin: -8px 0 20px; }
+
+.neumo-check-label { display: flex !important; align-items: center; gap: 8px; }
+.neumo-check-label input { margin: 0; }
+
+.neumo-placeholder-table { margin: 0 0 20px; }
+.neumo-placeholder-table .neumo-now { color: var(--neumo-text-muted); font-style: italic; }
+.neumo-insert.button { font-family: var(--neumo-font-mono); }
+
+/* Custom message editor */
+.neumo-code-textarea { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; }
+.neumo-saved-preview .main-container, .neumo-custom-preview .main-container { display: block; width: auto; }
+.neumo-saved-preview .kiosk-details-container, .neumo-custom-preview .kiosk-details-container { display: none; }
+.neumo-saved-preview .column-container { width: auto; padding: 0 !important; }
+
+/* Live-preview label no longer collides with the line above it */
+.neumo-token::before { background: var(--neumo-white); padding: 0 4px; z-index: 2; top: -16px; border-radius: 2px; }
+.neumo-preview-card p { margin: 0 0 18px; }
+
+/* Panels: visible expand cue; saved previews show the site's bold */
+.neumo-panel > summary { list-style: none; }
+.neumo-panel > summary::-webkit-details-marker { display: none; }
+.neumo-panel > summary::before { content: '\25B8'; color: var(--neumo-purple); font-size: 16px; }
+.neumo-panel[open] > summary::before { content: '\25BE'; }
+.neumo-panel > summary::after { content: 'Edit'; margin-left: auto; font-size: 12px; font-weight: 600; color: var(--neumo-purple); }
+.neumo-panel[open] > summary::after { content: 'Close'; }
+.neumo-saved-preview .bold-text { font-weight: 700; }
+.neumo-saved-preview .address { color: var(--neumo-navy); }
+
+/* Accessibility pass: contrast and generated content */
+.neumo-preview-label, .neumo-token::before, .neumo-panel > summary::before, .neumo-panel > summary::after { color: var(--neumo-purple-hover); }
+.neumo-panel > summary::before { content: '\25B8'; content: '\25B8' / ''; }
+.neumo-panel[open] > summary::before { content: '\25BE'; content: '\25BE' / ''; }
+.neumo-panel > summary::after { content: 'Edit'; content: 'Edit' / ''; }
+.neumo-panel[open] > summary::after { content: 'Close'; content: 'Close' / ''; }
+.neumo-check-label:has(input:focus-visible) { outline: 2px solid var(--neumo-purple-hover); outline-offset: 2px; border-radius: 4px; }
+.neumo-insert.button { min-height: 32px; min-width: 24px; }
+.neumo-placeholder-table { display: block; overflow-x: auto; }

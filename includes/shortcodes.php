@@ -24,17 +24,20 @@ class LocationShortcode {
             'cash' => '',
             'hours' => '',
             'altHours' => '',
+            'dlid' => '',
+            'template' => '',
         ), $atts, 'itimpfy_location_main');
 
         // Sanitize attributes
         $name = sanitize_text_field($atts['name']);
-        $address = esc_html($atts['address']);
+        $address = $this->safe_text($atts['address']);
         $cash = $atts['cash'] ? true : false;
-        $hours = esc_html($atts['hours']);
+        $hours = $this->safe_text($atts['hours']);
         $altHours = $atts['altHours'] ? true : false;
+        $template = $this->resolve_template($atts['template'], $atts['dlid']);
 
         // Create HTML output
-        $output = $this->generate_location_main_html($name, $address, $cash, $hours, $altHours);
+        $output = $this->generate_location_main_html($name, $address, $cash, $hours, $altHours, $template);
 
         return $output;
     }
@@ -46,8 +49,8 @@ class LocationShortcode {
         ), $atts, 'itimpfy_location_short_description');
 
         // Sanitize attributes
-        $address = esc_html($atts['address']);
-        $hours = esc_html($atts['hours']);
+        $address = $this->safe_text($atts['address']);
+        $hours = $this->safe_text($atts['hours']);
 
         // Generate output
         $output = $this->generate_short_description_html($address, $hours);
@@ -62,7 +65,7 @@ class LocationShortcode {
         ), $atts, 'itimpfy_location_tooltip');
 
         // Sanitize attributes
-        $address = esc_html($atts['address']);
+        $address = $this->safe_text($atts['address']);
         $cash = $atts['cash'] ? true : false;
 
         // Generate output
@@ -75,20 +78,109 @@ class LocationShortcode {
         return do_shortcode($text);
     }
 
-    private function generate_location_main_html($name, $address, $cash, $hours, $altHours) {
+    // Which left-column template a location uses: 'standard', 'dlid' or 'custom'.
+    // template="..." on the shortcode wins. Otherwise the State Config choice applies, except that
+    // dlid="true"/"false" can still switch one location between standard and DL/ID wording.
+    private function resolve_template($template_att, $dlid_att) {
+        $template = strtolower(trim($template_att));
+        if (in_array($template, array('standard', 'dlid', 'custom'), true)) {
+            return $template;
+        }
+        $mode = StateConfig::template_mode();
+        if ($mode === 'custom') {
+            return 'custom';
+        }
+        $dlid_att = strtolower(trim($dlid_att));
+        if (in_array($dlid_att, array('true', '1', 'yes'), true)) {
+            return 'dlid';
+        }
+        if (in_array($dlid_att, array('false', '0', 'no'), true)) {
+            return 'standard';
+        }
+        return $mode;
+    }
+
+    // Plain-text values dropped into templates: escaped, and brackets neutralised so a store
+    // name like "[gallery]" can't be run as a shortcode later.
+    private function safe_text($value) {
+        return StateConfig::defang_brackets(esc_html($value));
+    }
+
+    // Same for a URL placed in an href: only http, https, mailto, tel or relative survive.
+    private function safe_url($url) {
+        return StateConfig::defang_brackets(esc_url($url, StateConfig::allowed_protocols()));
+    }
+
+    // Left column for locations that also renew driver's licenses and IDs.
+    // Wording comes from State Config (DL/ID fields); only the store name and address are per location.
+    private function generate_dlid_column_html($name, $address, $config) {
+        $program_label = $config['program_name']
+            ? 'the ' . $this->safe_text($config['program_name'])
+            : 'the kiosk';
+        $intro    = StateConfig::clean_html($config['dlid_intro']);
+        $tags     = StateConfig::clean_html($config['dlid_tags']);
+        $renewals = StateConfig::clean_html($config['dlid_renewals']);
+        $tagline  = $this->safe_text($config['tagline']);
+        $name     = $this->safe_text($name);
+
+        return <<<HTML
+    <div class="main-container">
+        <div class="column-container">
+            <p class="address bold-text">$address</p>
+            <p>Located inside the $name, $program_label $intro</p>
+            <p>$tags</p>
+            <p>$renewals</p>
+            <p class="bold-text">$tagline</p>
+        </div>
+HTML;
+    }
+
+    // Left column from the State Config custom template. The template is cleaned with the
+    // strict allow-list, {tokens} are swapped for escaped values (one pass, so a value can't
+    // introduce another token), and the result is cleaned once more.
+    private function generate_custom_column_html($name, $address, $config) {
+        $template = StateConfig::clean_html($config['custom_template']);
+        $program  = $config['program_name'] ? $config['program_name'] : 'kiosk';
+        $tokens = array(
+            '{name}'       => $this->safe_text($name),
+            '{address}'    => $address,
+            '{program}'    => $this->safe_text($program),
+            '{tagline}'    => $this->safe_text($config['tagline']),
+            '{decal_term}' => $this->safe_text($config['decal_term']),
+            '{faq_text}'   => $this->safe_text($config['faq_text']),
+            '{faq_url}'    => $this->safe_url($config['faq_url']),
+        );
+        // Clean AGAIN after the swap. A placeholder inside an attribute (href="{name}") would
+        // otherwise let an editor's shortcode value become a javascript: or data: link.
+        $body = StateConfig::clean_html(strtr($template, $tokens), false);
+
+        return '    <div class="main-container">
+        <div class="column-container">
+' . $body . '
+        </div>
+';
+    }
+
+    private function generate_location_main_html($name, $address, $cash, $hours, $altHours, $template = 'standard') {
         $config = StateConfig::get_all();
 
         $program_label = $config['program_name']
-            ? "the self-service {$config['program_name']}"
-            : "the self-service kiosk";
-        $description   = esc_html($config['description']);
-        $instructions  = esc_html($config['instructions']);
-        $tagline       = esc_html($config['tagline']);
-        $faq_url       = esc_url($config['faq_url']);
-        $faq_text      = esc_html($config['faq_text']);
-        $decal_term    = esc_html($config['decal_term']);
+            ? 'the self-service ' . $this->safe_text($config['program_name'])
+            : 'the self-service kiosk';
+        $description   = $this->safe_text($config['description']);
+        $instructions  = $this->safe_text($config['instructions']);
+        $tagline       = $this->safe_text($config['tagline']);
+        $faq_url       = $this->safe_url($config['faq_url']);
+        $faq_text      = $this->safe_text($config['faq_text']);
+        $decal_term    = $this->safe_text($config['decal_term']);
+        $name          = $this->safe_text($name);
 
-        $output = <<<HTML
+        if ($template === 'custom') {
+            $output = $this->generate_custom_column_html($name, $address, $config);
+        } elseif ($template === 'dlid') {
+            $output = $this->generate_dlid_column_html($name, $address, $config);
+        } else {
+            $output = <<<HTML
     <div class="main-container">
         <div class="column-container">
             <p class="address bold-text">$address</p>
@@ -96,15 +188,20 @@ class LocationShortcode {
             <p>$instructions
 HTML;
 
-        if ($cash) {
-            $output .= ' <strong>cash</strong>,';
-        }
+            if ($cash) {
+                $output .= ' <strong>cash</strong>,';
+            }
 
-        $output .= <<<HTML
+            $output .= <<<HTML
  <strong>credit card</strong> or <strong>debit card</strong>, and your registration form and $decal_term prints immediately.</p>
             <p>Questions? <a href="$faq_url">$faq_text</a></p>
             <p>$tagline</p>
         </div>
+HTML;
+        }
+
+        $output .= <<<HTML
+
         <div class="kiosk-details-container">
             <h2 class="column-header bold-text">Payment Options</h2>
             <ul>
@@ -136,7 +233,7 @@ HTML;
                 $output .= '<h3>Kiosks in E-Check locations will be closed on the following holidays:</h3>';
                 $output .= '<ul>';
                 foreach ($holidays as $holiday) {
-                    $output .= '<li>' . esc_html($holiday) . '</li>';
+                    $output .= '<li>' . $this->safe_text($holiday) . '</li>';
                 }
                 $output .= '</ul></div>';
             }

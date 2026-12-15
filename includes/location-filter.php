@@ -26,10 +26,17 @@ class LocationFilter {
 
     public function sanitize_location_tag_map_settings($input) {
         $new_input = array();
+        if (!is_array($input)) {
+            return $new_input;
+        }
         foreach ($input as $key => $value) {
+            // Row keys are plain counters; anything else (markup, quotes) is dropped.
+            if (!is_array($value) || !preg_match('/^\d{1,6}$/', (string) $key)) {
+                continue;
+            }
             if (isset($value['url']) && isset($value['category_id'])) {
-                $new_input[$key]['url'] = esc_url_raw($value['url']);
-                $new_input[$key]['category_id'] = intval($value['category_id']);
+                $new_input[(int) $key]['url'] = esc_url_raw($value['url']);
+                $new_input[(int) $key]['category_id'] = intval($value['category_id']);
             }
         }
         return $new_input;
@@ -62,7 +69,7 @@ class LocationFilter {
                     ?>
                     <div class="location-tag-map-row">
                         <!-- Pages Dropdown -->
-                        <select name="location_tag_map_settings[<?php echo $key; ?>][url]">
+                        <select name="location_tag_map_settings[<?php echo esc_attr($key); ?>][url]">
                             <option value="">Select a page</option>
                             <?php foreach ($pages as $page) { 
                                 $selected = $value['url'] == get_permalink($page->ID) ? 'selected' : '';
@@ -74,7 +81,7 @@ class LocationFilter {
                         </select>
 
                         <!-- Location Tags Dropdown -->
-                        <select name="location_tag_map_settings[<?php echo $key; ?>][category_id]">
+                        <select name="location_tag_map_settings[<?php echo esc_attr($key); ?>][category_id]">
                             <option value="">Select a location tag</option>
                             <?php foreach ($location_tags as $tag) { 
                                 $selected = $value['category_id'] == $tag->term_id ? 'selected' : '';
@@ -96,7 +103,26 @@ class LocationFilter {
 
         <script>
         document.addEventListener('DOMContentLoaded', () => {
-            let count = <?php echo count($location_tag_map_settings); ?>;
+            let count = <?php echo (int) count($location_tag_map_settings); ?>;
+
+            // Page and tag choices travel as JSON and are added with DOM calls (textContent), never
+            // pasted into an HTML string, so a page title or tag description can't run as script.
+            const pageOptions = <?php echo wp_json_encode(array_map(function ($page) {
+                return array('value' => get_permalink($page->ID), 'label' => $page->post_title);
+            }, $pages), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+            const tagOptions = <?php echo wp_json_encode(array_map(function ($tag) {
+                return array('value' => (string) $tag->term_id, 'label' => $tag->description);
+            }, $location_tags), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+
+            function buildSelect(field, placeholder, options) {
+                const select = document.createElement('select');
+                select.name = 'location_tag_map_settings[' + count + '][' + field + ']';
+                select.appendChild(new Option(placeholder, ''));
+                options.forEach(function (opt) {
+                    select.appendChild(new Option(opt.label, opt.value));
+                });
+                return select;
+            }
 
             const addLocationTagButton = document.getElementById('add-location-tag');
             const locationTagMapSettings = document.getElementById('location-tag-map-settings');
@@ -107,23 +133,14 @@ class LocationFilter {
                 const newRow = document.createElement('div');
                 newRow.classList.add('location-tag-map-row');
 
-                newRow.innerHTML = `
-                    <select name="location_tag_map_settings[${count}][url]">
-                        <option value="">Select a page</option>
-                        <?php foreach ($pages as $page) { ?>
-                            <option value="<?php echo esc_url(get_permalink($page->ID)); ?>"><?php echo esc_html($page->post_title); ?></option>
-                        <?php } ?>
-                    </select>
+                newRow.appendChild(buildSelect('url', 'Select a page', pageOptions));
+                newRow.appendChild(buildSelect('category_id', 'Select a location tag', tagOptions));
 
-                    <select name="location_tag_map_settings[${count}][category_id]">
-                        <option value="">Select a location tag</option>
-                        <?php foreach ($location_tags as $tag) { ?>
-                            <option value="<?php echo esc_attr($tag->term_id); ?>"><?php echo esc_html($tag->description); ?></option>
-                        <?php } ?>
-                    </select>
-
-                    <input type="button" class="remove-location-tag" value="Remove" />
-                `;
+                const removeButton = document.createElement('input');
+                removeButton.type = 'button';
+                removeButton.className = 'remove-location-tag';
+                removeButton.value = 'Remove';
+                newRow.appendChild(removeButton);
 
                 locationTagMapSettings.appendChild(newRow);
             });

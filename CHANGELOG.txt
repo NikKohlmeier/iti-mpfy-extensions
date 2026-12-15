@@ -11,4 +11,76 @@
     - Implemented a more explicit approach
       leveraging the natural flow of the page
 
+11.11.2026 (v3.0.4)
+* Screen reader pass (NVDA coverage for the Level Access VPAT)
+    - Accordion headers respond to Space as well as Enter, have aria-controls,
+      and every header's aria-expanded updates when another item opens
+    - Popup is announced as a dialog named by its title; focus moves in when it
+      is visible (no fixed delay), Escape closes it, focus returns to the
+      element that opened it
+    - Result count ("N locations found") announced after search and filter
+
+12.15.2026 (v3.0.8)
+* Map search labels now point at their fields
+    - The search box, category filter and search radius each got the label's id as their
+      title and their title as their id (since v3.0.0), so no label was tied to its field and
+      a screen reader read the search box as "mpfy-iti-search". The id and title are now the
+      right way round
+* About page and admin stylesheet show the current version (they still said 3.0.6)
+
+12.09.2026 (v3.0.7)
+* Yoast Local SEO store locator (sites without Mapify, e.g. Michigan /map)
+    - City/zip search box is tied to its label (Yoast's label pointed at a missing id)
+    - Distance dropdown is named by its "Filter by distance" text
+    - "Detect my location" button has a spoken name matching the button the label refers to;
+      its hidden icon is marked decorative
+    - Form fieldset has a legend ("Find a location"), visible to screen readers only
+
+11.23.2026 (v3.0.6)
+* State Config screen reorganised so each box says what it does
+    - 1. For every location (Program Name, Tagline, Holiday Closures)
+    - 2. Which wording do your locations use? One choice: Standard, Standard + driver's
+         license / ID, or Custom message (replaces the two separate checkboxes; a saved
+         "every location" or "custom" checkbox from 3.0.4/3.0.5 carries over)
+    - 3. The wording: one collapsible panel per wording, marked In use / Not in use, each
+         explaining how its boxes read together; saved previews for DL/ID and Custom
+    - Custom message: press a placeholder button to insert it at the cursor; the table shows
+         what each placeholder is filled with right now
+    - 4. Keyboard navigation checkbox moved to its own section
+    - "&mdash;" and other typographic entities show as the real character in the boxes
+    - Live-preview field labels no longer overlap the line above
+
+11.19.2026 (v3.0.5)
+* Driver's license / ID renewal template (Georgia)
+    - [itimpfy_location_main ... dlid="true"] renders the DL/ID wording; dlid="false" opts a location out
+    - State Config > "Every location renews driver's licenses and IDs" applies it to all
+      locations with no per-location attribute (GA renders it everywhere today)
+    - DL/ID wording is editable in State Config (description, tag renewal, DL/ID renewal)
+* Custom message template
+    - State Config > Custom Message: one editable template with {name} {address} {program}
+      {tagline} {decal_term} {faq_text} {faq_url} placeholders, so the words can go in any order
+    - "Use the custom message for every location" switches the standard and DL/ID wording off
+    - template="standard|dlid|custom" on a shortcode picks the wording for a single location
+* HTML in the wording fields is locked down
+    - One allow-list (p, span, strong, em, b, i, br, ul, ol, li, a[href,title]); links limited to
+      http, https, mailto, tel or relative; no style, id, data or on* attributes
+    - Cleaned on save and again on output; [ ] become entities so nothing can run as a shortcode
+    - Placeholder values are escaped and swapped in after the template is cleaned
+    - 5000 character cap per field
+    - Only the classes bold-text, address and column-header survive; comments, doctypes and
+      CDATA are removed (also avoids a wp_kses hang on some malformed comments, WP 6.6/6.7)
+    - Placeholders are cleaned again after they are filled in, so an editor's name/address
+      can't become a javascript: or data: link when a template puts one in an href
+    - Tested on real WordPress core (6.3.1, 6.5.2, 6.6.1, 6.7.1) with ~31,000 attack payloads
+* Security fixes found while testing (all were already in the plugin)
+    - Program Name was printed unescaped on the standard template; every State Config value
+      and shortcode attribute is now escaped on all templates
+    - [ ] were entity-encoded in a form WordPress turns back into brackets on a second
+      do_shortcode() pass (Mapify does one); now encoded so they stay inert
+    - Location Filter admin tab: row keys are escaped and saved as numbers, and page titles and
+      tag descriptions are added with DOM calls instead of an HTML string in a JS template
+      literal (a page title like ${...} could run script in an admin's browser)
+    - FAQ link limited to http, https, mailto, tel or relative
+    - State Config ignores array/object values from a crafted request instead of fatalling
+
 TODO: Add functionality to skip template file on update

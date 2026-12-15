@@ -10,7 +10,7 @@ function mpfy_enqueue_accessibility_assets() {
         'mpfy-accessibility',
         plugin_dir_url(__FILE__) . '../assets/js/accessibilityInjection.js',
         array('jquery'),
-        '3.0.2',
+        '3.0.8',
         true
     );
 
@@ -22,7 +22,7 @@ function mpfy_enqueue_accessibility_assets() {
         'mpfy-accessibility-style',
         plugin_dir_url(__FILE__) . '../assets/css/accessibilityInjection.css',
         array(),
-        '3.0.2'
+        '3.0.8'
     );
 }
 add_action('wp_enqueue_scripts', 'mpfy_enqueue_accessibility_assets');

@@ -45,8 +45,8 @@ document.addEventListener('DOMContentLoaded', () => {
 		);
 		const mpfySearchInput = addIdAndTitleToElement(
 			'.mpfy-search-input',
-			'Find a Self-Service DMV Kiosk',
-			'mpfy-iti-search'
+			'mpfy-iti-search',
+			'Find a Self-Service DMV Kiosk'
 		);
 		if (mpfySearchInput) mpfySearchInput.insertAdjacentElement('beforebegin', mpfySearchLabel);
 
@@ -57,8 +57,8 @@ document.addEventListener('DOMContentLoaded', () => {
 		);
 		const mpfySearchFilter = addIdAndTitleToElement(
 			'.mpfy-tag-select',
-			'Filter by category',
-			'mpfy-iti-tag'
+			'mpfy-iti-tag',
+			'Filter by category'
 		);
 		if (mpfySearchFilter) mpfySearchFilter.insertAdjacentElement('beforebegin', mpfyFilterLabel);			
 
@@ -69,14 +69,63 @@ document.addEventListener('DOMContentLoaded', () => {
 		);
 		const mpfySearchRadius = addIdAndTitleToElement(
 			'[name="mpfy_search_radius_type"]',
-			'Search radius',
-			'mpfy-iti-search-radius'
+			'mpfy-iti-search-radius',
+			'Search radius'
 		);
 		if (mpfySearchRadius) mpfySearchRadius.insertAdjacentElement('beforebegin', mpfySearchRadiusLabel);
 
 		// Add a title to the search radius (displayed)
 		const mpfySearchRadiusDisplay = document.querySelector('[name="mpfy_search_radius"]');
 		if (mpfySearchRadiusDisplay) mpfySearchRadiusDisplay.title = 'Search radius';
+
+		/* Yoast Local SEO store locator (sites that use it instead of Mapify) */
+		const wpseoForm = document.getElementById('wpseo-storelocator-form');
+		if (wpseoForm) {
+			// Yoast's label says for="wpseo-sl-search" but the input's id is "wpseo-sl-form-search"
+			const wpseoSearch = wpseoForm.querySelector('input[name="wpseo-sl-search"]');
+			const wpseoSearchLabel = wpseoForm.querySelector('label[for="wpseo-sl-search"]');
+			if (wpseoSearch && wpseoSearchLabel && !wpseoSearch.labels.length) {
+				if (!wpseoSearch.id) wpseoSearch.id = 'wpseo-sl-search';
+				wpseoSearchLabel.htmlFor = wpseoSearch.id;
+			}
+
+			// The "Filter by distance" text is a <span>, not tied to the select
+			const wpseoRadius = wpseoForm.querySelector('select[name="wpseo-sl-radius"]');
+			if (wpseoRadius && !wpseoRadius.labels.length && !wpseoRadius.hasAttribute('aria-label')) {
+				const radiusText = wpseoForm.querySelector('#filter-label');
+				if (radiusText && radiusText.textContent.trim()) {
+					wpseoRadius.setAttribute('aria-labelledby', 'filter-label');
+				} else {
+					wpseoRadius.setAttribute('aria-label', 'Filter by distance');
+				}
+			}
+
+			// The button's only content is an icon hidden with display:none, so it has no name.
+			// Use the text it shows on screen (CSS ::before/::after) so the spoken name matches what
+			// sighted users see; else the button name the search label quotes; else Yoast's alt text
+			const wpseoLocate = wpseoForm.querySelector('.wpseo_use_current_location');
+			if (wpseoLocate && !wpseoLocate.textContent.trim() && !wpseoLocate.hasAttribute('aria-label')) {
+				const cssText = ['::before', '::after']
+					.map(pseudo => getComputedStyle(wpseoLocate, pseudo).content)
+					.map(content => /^["'](.+)["']$/.exec(content || ''))
+					.find(match => match);
+				const quotedName = wpseoSearchLabel && /'([^']+)' button/i.exec(wpseoSearchLabel.textContent);
+				const name = cssText ? cssText[1] : quotedName ? quotedName[1] : 'Use my current location';
+				wpseoLocate.setAttribute('aria-label', name);
+				const locateIcon = wpseoLocate.querySelector('img');
+				if (locateIcon) locateIcon.setAttribute('alt', '');
+			}
+
+			// Yoast wraps the fields in a <fieldset> with no <legend>
+			const wpseoFieldset = wpseoForm.querySelector('fieldset');
+			if (wpseoFieldset && !wpseoFieldset.querySelector(':scope > legend')
+				&& !wpseoFieldset.hasAttribute('aria-label') && !wpseoFieldset.hasAttribute('aria-labelledby')) {
+				const legend = document.createElement('legend');
+				legend.className = 'mpfy-iti-sr-only';
+				legend.textContent = 'Find a location';
+				wpseoFieldset.prepend(legend);
+			}
+		}
 
 		// Hide pin links from AT — they are visual markers only;
 		// locations are accessible via the accordion and popup UI
@@ -128,6 +177,24 @@ document.addEventListener('DOMContentLoaded', () => {
 				// Keeps the original label as the leading words (WCAG 2.5.3)
 				nav.setAttribute('aria-label', label + ' - ' + suffix);
 			});
+		});
+
+		// Icon-only callout links have no accessible name (WCAG 2.4.4). Beaver Builder
+		// renders the icon as its own <a> next to a title link with the same href, so
+		// the icon link is redundant: hide it from AT and the tab order.
+		// aria-hidden alone would leave a focusable hidden element, so tabindex goes too.
+		document.querySelectorAll('.fl-callout .fl-icon a[href]').forEach(iconLink => {
+			const hasName = iconLink.textContent.trim()
+				|| iconLink.hasAttribute('aria-label')
+				|| iconLink.hasAttribute('aria-labelledby')
+				|| iconLink.hasAttribute('title')
+				|| iconLink.querySelector('img[alt]:not([alt=""])');
+			if (hasName) return;
+			const callout = iconLink.closest('.fl-callout');
+			const titleLink = callout && callout.querySelector('.fl-callout-title a[href]');
+			if (!titleLink || titleLink.getAttribute('href') !== iconLink.getAttribute('href')) return;
+			iconLink.setAttribute('aria-hidden', 'true');
+			iconLink.setAttribute('tabindex', '-1');
 		});
 
 		// Give #map CTA buttons a unique accessible name (same text as nav link but different href)
@@ -192,16 +259,26 @@ document.addEventListener('DOMContentLoaded', () => {
 		// Set tabindex to 0 for focusable elements
 		focusableElements.forEach(el => el.setAttribute('tabindex', 0));
 
-		// Add role and aria-expanded to accordion headers
-		accordionHeaders.forEach(header => {
+		// Opening one accordion item collapses the others, so every header's state is re-read
+		function syncAccordionState() {
+			accordionHeaders.forEach(h => {
+				const isExpanded = h.closest('.mpfy-mll-location')?.classList.contains('active');
+				h.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+			});
+		}
+
+		// Add role, aria-expanded and aria-controls to accordion headers
+		accordionHeaders.forEach((header, index) => {
 			header.setAttribute('role', 'button');
 			header.setAttribute('aria-expanded', 'false');
-			header.addEventListener('click', () => {
-				setTimeout(() => {
-					const isExpanded = header.closest('.mpfy-mll-location')?.classList.contains('active');
-					header.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
-				}, 50);
-			});
+
+			const content = header.closest('.mpfy-mll-location')?.querySelector('.mpfy-mll-l-content');
+			if (content) {
+				if (!content.id) content.id = 'mpfy-iti-accordion-content-' + index;
+				header.setAttribute('aria-controls', content.id);
+			}
+
+			header.addEventListener('click', () => setTimeout(syncAccordionState, 50));
 
 			// Strip interactive semantics from <a> elements inside the button
 			// (role=button cannot contain links per ARIA spec)
@@ -280,10 +357,10 @@ document.addEventListener('DOMContentLoaded', () => {
 			const currentIndex = focusableElements.indexOf(activeElement);
 
 			const pressingEnter = e.key === 'Enter';
+			const pressingSpace = e.key === ' ';
 			const pressingTab = e.key === 'Tab' && !e.shiftKey;
 			const pressingTabAndShift = e.key === 'Tab' && e.shiftKey;
 			const accordionExpanded = document.querySelector('.mpfy-mll-location.active');
-			const moreDetailsButton = accordionExpanded ? accordionExpanded.querySelector('.mpfy-mll-l-buttons a[data-mapify-action="openPopup"]') : null;
 			const leafletAttribution = document.querySelector('.leaflet-control-attribution a');
 			const firstAccordionItem = document.querySelector('.mpfy-mll-list .mpfy-mll-location:not(.mpfy-mll-pagination-hidden):not(.mpfy-mll-filter-hidden) .mpfy-mll-l-heading');
 			const focusedOnMapContainer = activeElement === mapCanvas
@@ -292,7 +369,6 @@ document.addEventListener('DOMContentLoaded', () => {
 			const focusedOnFirstFormElement = document.querySelector('.mpfy-search-input') === activeElement;
 			const focusedOnSubmitButton = activeElement === submitButton;
 			const focusedOnMap = activeElement === document.querySelector('#mpfy-canvas-0');
-			const focusedOnMoreDetails = activeElement === moreDetailsButton;
 
 			// console.log('firstAccordionItem:', firstAccordionItem);
 
@@ -343,7 +419,7 @@ document.addEventListener('DOMContentLoaded', () => {
 					focusableElements[prevIndex].focus();
 					break;
 				
-				case accordionHeaders.includes(activeElement) && pressingEnter:
+				case accordionHeaders.includes(activeElement) && (pressingEnter || pressingSpace):
 					e.preventDefault();
 					activeElement.click();
 					break;
@@ -359,47 +435,55 @@ document.addEventListener('DOMContentLoaded', () => {
 					focusableElements[numberOfFormElements - 1].focus();
 					break;
 
-				case pressingEnter && focusedOnMoreDetails:
-					// Wait for popup
-					setTimeout(() => {
-						const popup = document.querySelector('.mpfy-p-popup-active');
-						if (popup) {
-							popup.setAttribute('tabindex', 0);
-							popup.focus();
-
-							const exitButton = popup.querySelector('.mpfy-p-close');
-							if (exitButton) {
-								exitButton.setAttribute('aria-label', 'Close');
-								exitButton.setAttribute('role', 'button');
-							}
-							// Add event listener to close the popup
-							if (exitButton) {
-								document.addEventListener('keydown', function (e) {
-									const pressingEscape = e.key === 'Escape';
-									const exitKeyboardClicked = document.activeElement === exitButton && e.key === 'Enter';
-
-									if (pressingEscape) {
-										exitButton.click();
-										focusOnFirstAccordionItem();
-									} else if (exitKeyboardClicked) {
-										exitButton.click();
-										focusOnFirstAccordionItem();
-									}
-								});
-							}
-						}
-					}, 1200);
-					break;
-
 				default:
 					break;
+			}
+		});
+
+		// Remember what opened the popup so focus can go back to it on close
+		let popupTrigger = null;
+		let popupOpen = false;
+		document.addEventListener('click', e => {
+			const trigger = e.target.closest('[data-mapify-action="openPopup"], .leaflet-marker-icon');
+			if (trigger) popupTrigger = trigger;
+		}, true);
+
+		// The popup is injected hidden and fades in, so focus() can fail on the first try
+		function focusWhenVisible(el, tries = 10) {
+			el.focus();
+			if (document.activeElement !== el && tries > 0) {
+				setTimeout(() => focusWhenVisible(el, tries - 1), 100);
+			}
+		}
+
+		function returnFocusFromPopup() {
+			const stillThere = popupTrigger && popupTrigger.isConnected && popupTrigger.offsetParent !== null;
+			if (stillThere) popupTrigger.focus();
+			else focusOnFirstAccordionItem();
+		}
+
+		// Escape closes the popup from anywhere inside it
+		document.addEventListener('keydown', e => {
+			if (!document.querySelector('.mpfy-p-popup-active')) return;
+			const closeBtn = document.querySelector('.mpfy-p-popup-active .mpfy-p-close');
+			if (!closeBtn) return;
+			const pressingSpaceOnClose = e.key === ' ' && document.activeElement === closeBtn;
+			if (e.key === 'Escape' || pressingSpaceOnClose) {
+				e.preventDefault();
+				closeBtn.click();
 			}
 		});
 
 		// Watch for popup open (mouse clicks, not just keyboard) and fix a11y issues
 		const popupObserver = new MutationObserver(() => {
 			const popup = document.querySelector('.mpfy-p-popup-active');
-			if (!popup) return;
+			if (!popup) {
+				if (popupOpen) {
+					popupOpen = false;
+					returnFocusFromPopup();
+				}
+				return;
+			}
 
 			const closeBtn = popup.querySelector('.mpfy-p-close');
 			if (closeBtn && !closeBtn.getAttribute('aria-label')) {
@@ -415,8 +499,61 @@ document.addEventListener('DOMContentLoaded', () => {
 				Array.from(popupH1.attributes).forEach(attr => h2.setAttribute(attr.name, attr.value));
 				popupH1.replaceWith(h2);
 			}
+
+			// Announce the popup as a dialog named by its title
+			const popupTitle = popup.querySelector('.mpfy-title h2, .mpfy-title h1');
+			if (popup.getAttribute('role') !== 'dialog') {
+				popup.setAttribute('role', 'dialog');
+				popup.setAttribute('aria-modal', 'true');
+			}
+			if (popupTitle) {
+				if (!popupTitle.id) popupTitle.id = 'mpfy-iti-popup-title';
+				popup.removeAttribute('aria-label');
+				popup.setAttribute('aria-labelledby', popupTitle.id);
+			} else if (!popup.hasAttribute('aria-labelledby')) {
+				popup.setAttribute('aria-label', 'Location details');
+			}
+
+			if (!popupOpen) {
+				popupOpen = true;
+				popup.setAttribute('tabindex', '-1');
+				focusWhenVisible(popup);
+			}
 		});
 		popupObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+
+		/* Screen reader announcements */
+
+		// Search and filter rebuild the list silently, so say how many locations are showing
+		const statusRegion = document.createElement('div');
+		statusRegion.id = 'mpfy-iti-status';
+		statusRegion.className = 'mpfy-iti-sr-only';
+		statusRegion.setAttribute('role', 'status');
+		statusRegion.setAttribute('aria-live', 'polite');
+		statusRegion.setAttribute('aria-atomic', 'true');
+		document.body.appendChild(statusRegion);
+
+		// Mapify can fire these during page setup; only announce after the user has done something
+		let userHasInteracted = false;
+		['click', 'keydown', 'change'].forEach(type => {
+			document.addEventListener(type, () => { userHasInteracted = true; }, { once: true, capture: true });
+		});
+
+		function announceResultCount() {
+			const list = document.querySelector('.mpfy-mll');
+			if (!userHasInteracted || !list || list.style.display === 'none') return;
+			const count = list.querySelectorAll('.mpfy-mll-location:not(.mpfy-mll-filter-hidden)').length;
+			const message = count === 0
+				? 'No locations found'
+				: count + (count === 1 ? ' location found' : ' locations found');
+			// Clear first so an identical result count is still announced
+			statusRegion.textContent = '';
+			setTimeout(() => { statusRegion.textContent = message; }, 100);
+		}
+
+		if (window.jQuery) {
+			window.jQuery(document).on('mapify.search.ended mapify.filter.ended', announceResultCount);
+		}
 
 	}, mainTimeout)
 });
