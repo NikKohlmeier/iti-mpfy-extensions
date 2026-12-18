@@ -241,8 +241,12 @@ document.addEventListener('DOMContentLoaded', () => {
 		// We're displaying them flex: row-reverse; so we define the shape explicitly
 		// Category filter is opt-in per site (Neumo Extensions > State Config)
 		const settings = window.neumoA11y || {};
-		const filterSelecter = settings.filterInTabOrder
+		const filterCandidate = settings.filterInTabOrder
 			? document.querySelector('.mpfy-controls .mpfy-filter .selecter')
+			: null;
+		// A hidden filter can't take focus, so Tab would stall on the radius (AL, 2026-12-18)
+		const filterSelecter = filterCandidate && filterCandidate.getClientRects().length
+			? filterCandidate
 			: null;
 		const focusableElements = [
 			document.querySelector('.mpfy-search-input'),
@@ -288,41 +292,53 @@ document.addEventListener('DOMContentLoaded', () => {
 			});
 		});
 
-		// Add role and label to the custom selecter widget (a <div> with tabindex needs an explicit role)
-		const selecterEl = document.querySelectorAll('.mpfy-search-radius .selecter')[1];
-		if (selecterEl) {
-			selecterEl.setAttribute('role', 'combobox');
-			selecterEl.setAttribute('aria-label', 'Search radius distance');
-			selecterEl.setAttribute('aria-expanded', 'false');
+		// Mapify's Selecter dropdown is a <div> of <span>s. Without roles NVDA stays in browse
+		// mode, so arrow keys never reach it and the options read as plain text (AL, 2026-12-18).
+		// Expose it as an ARIA 1.2 select-only combobox: combobox > listbox > option.
+		function describeSelecter(selecter, label, key) {
+			if (!selecter) return;
+			selecter.setAttribute('role', 'combobox');
+			selecter.setAttribute('aria-label', label);
+			selecter.setAttribute('aria-haspopup', 'listbox');
 
-			// Hide the underlying <select> from AT (it's visually hidden but still in the tree)
-			const hiddenSelect = selecterEl.querySelector('select');
+			// The underlying <select> is visually hidden but still in the tree
+			const hiddenSelect = selecter.querySelector('select');
 			if (hiddenSelect) hiddenSelect.setAttribute('aria-hidden', 'true');
 
-			// Track expanded state when selecter opens/closes
-			selecterEl.addEventListener('click', () => {
-				setTimeout(() => {
-					const isOpen = selecterEl.classList.contains('open');
-					selecterEl.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-				}, 50);
+			const list = selecter.querySelector('.selecter-options');
+			if (list) {
+				if (!list.id) list.id = 'mpfy-iti-' + key + '-options';
+				list.setAttribute('role', 'listbox');
+				list.setAttribute('aria-label', label);
+				selecter.setAttribute('aria-controls', list.id);
+			}
+
+			const items = Array.from(selecter.querySelectorAll('.selecter-item'));
+			items.forEach((item, i) => {
+				if (!item.id) item.id = 'mpfy-iti-' + key + '-option-' + i;
+				item.setAttribute('role', 'option');
 			});
+
+			// Selecter moves the .selected class on arrow keys and clicks; mirror it
+			function syncSelecter() {
+				const isOpen = selecter.classList.contains('open');
+				selecter.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+				const current = items.find(item => item.classList.contains('selected'));
+				items.forEach(item => item.setAttribute('aria-selected', item === current ? 'true' : 'false'));
+				// The options are display:none while closed, so only point at one when open
+				if (isOpen && current) selecter.setAttribute('aria-activedescendant', current.id);
+				else selecter.removeAttribute('aria-activedescendant');
+			}
+			syncSelecter();
+			['click', 'keyup', 'focusout'].forEach(type => {
+				selecter.addEventListener(type, () => setTimeout(syncSelecter, 50));
+			});
+			// Selecter fires change through jQuery, which native listeners don't hear
+			if (hiddenSelect && window.jQuery) window.jQuery(hiddenSelect).on('change', syncSelecter);
 		}
 
-		if (filterSelecter) {
-			filterSelecter.setAttribute('role', 'combobox');
-			filterSelecter.setAttribute('aria-label', 'Filter locations by category');
-			filterSelecter.setAttribute('aria-expanded', 'false');
-
-			const hiddenFilterSelect = filterSelecter.querySelector('select');
-			if (hiddenFilterSelect) hiddenFilterSelect.setAttribute('aria-hidden', 'true');
-
-			filterSelecter.addEventListener('click', () => {
-				setTimeout(() => {
-					const isOpen = filterSelecter.classList.contains('open');
-					filterSelecter.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-				}, 50);
-			});
-		}
+		describeSelecter(document.querySelectorAll('.mpfy-search-radius .selecter')[1], 'Search radius distance', 'radius');
+		describeSelecter(filterSelecter, 'Filter locations by category', 'category');
 
 		// Set tabindex to 0 for accordion buttons
 		const accordionButtons = document.querySelectorAll('.mpfy-mll-l-buttons a');
@@ -456,9 +472,21 @@ document.addEventListener('DOMContentLoaded', () => {
 			}
 		}
 
+		// Popup title and list title differ in dashes (WordPress texturizes one of them)
+		const normalizeTitle = text => (text || '').replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim();
+		let lastPopupTitle = '';
+
 		function returnFocusFromPopup() {
 			const stillThere = popupTrigger && popupTrigger.isConnected && popupTrigger.offsetParent !== null;
-			if (stillThere) popupTrigger.focus();
+			// Map pins have no accessible name, so a pin-opened popup returns to its list item instead
+			const isPin = popupTrigger && popupTrigger.classList.contains('leaflet-marker-icon');
+			if (stillThere && !isPin) {
+				popupTrigger.focus();
+				return;
+			}
+			const match = lastPopupTitle && accordionHeaders.find(h => h.offsetParent !== null
+				&& normalizeTitle((h.querySelector('.mpfy-mll-l-title') || h).textContent) === lastPopupTitle);
+			if (match) match.focus();
 			else focusOnFirstAccordionItem();
 		}
 
@@ -507,6 +535,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				popup.setAttribute('aria-modal', 'true');
 			}
 			if (popupTitle) {
+				lastPopupTitle = normalizeTitle(popupTitle.textContent);
 				if (!popupTitle.id) popupTitle.id = 'mpfy-iti-popup-title';
 				popup.removeAttribute('aria-label');
 				popup.setAttribute('aria-labelledby', popupTitle.id);

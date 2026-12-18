@@ -20,6 +20,18 @@
       element that opened it
     - Result count ("N locations found") announced after search and filter
 
+Unreleased (3.1.0 · screen reader pass; version bumped after testing)
+* Search radius and category dropdowns work with a screen reader
+    - Mapify's dropdown is a styled <div>, not a real select. It is now a combobox with a
+      list of options, so NVDA switches to focus mode, the arrow keys change the choice, and
+      the chosen option is announced (found on the Alabama scan: arrows did nothing and the
+      options were read as plain text)
+* A hidden category filter no longer joins the tab order
+    - With "category filter in tab order" ticked on a site that hides the filter, Tab
+      stopped on the radius and never reached Search. The filter now joins only when shown
+* Closing a popup opened from a map pin puts focus on that location in the list
+    - Pins have no spoken name, so focus used to land on the pin and NVDA had nothing to say
+
 12.15.2026 (v3.0.8)
 * Map search labels now point at their fields
     - The search box, category filter and search radius each got the label's id as their
