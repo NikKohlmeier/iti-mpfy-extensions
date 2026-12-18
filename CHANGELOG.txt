@@ -20,7 +20,7 @@
       element that opened it
     - Result count ("N locations found") announced after search and filter
 
-Unreleased (3.1.0 · screen reader pass; version bumped after testing)
+Unreleased (3.1.0 · screen reader pass) · test builds: 3.1.0-beta.1
 * Search radius and category dropdowns work with a screen reader
     - Mapify's dropdown is a styled <div>, not a real select. It is now a combobox with a
       list of options, so NVDA switches to focus mode, the arrow keys change the choice, and
