@@ -20,7 +20,29 @@
       element that opened it
     - Result count ("N locations found") announced after search and filter
 
-Unreleased (3.1.0 · screen reader pass) · test builds: 3.1.0-beta.1
+Unreleased (3.1.0 · screen reader pass) · test builds: 3.1.0-beta.1, 3.1.0-beta.2
+* Location list: opening an item now reads out its address and hours
+    - Focus stays on the item's heading when it opens, so NVDA only said "expanded" and the
+      details were never spoken (second Alabama scan). They are now read through the same hidden
+      status line that announces "N locations found", which empties itself after about 10 seconds
+* Search form is read in the order it is shown: search box, radius, Search button
+    - The site CSS paints the form in reverse (right to left, bottom to top on phones), so the
+      page order was the opposite of the screen and only the Tab handler hid it. The page order
+      now matches and the layout is unchanged. Where the category filter is shown (CO, GA) the
+      Search button comes after it
+* Popup is no longer announced before there is anything to read
+    - The popup content is invisible for about 0.7 seconds while it fades in, and focus moved in
+      at once, so NVDA said the heading and "clickable" and found nothing. Focus now waits for
+      the content
+    - The "dialog" label moved from Mapify's outer wrapper (it has a click handler, which is
+      where "clickable" came from) to the white box inside it, and the street address is its
+      description. Whether NVDA then reads the rest of the popup is expected, not confirmed
+    - Tab stays inside the popup until it is closed (it used to leave for "Skip to content"),
+      and closing hands focus straight back to the link that opened it
+    - If a site returns a whole page instead of the popup (CA's Yoast redirect, a stale
+      Cloudflare cache on HI), the script now ignores it instead of tagging the page as a dialog
+* Tab from the Search button after a search with no results no longer gets stuck
+    - It threw an error and kept focus on the button (also in 3.0.8)
 * Search radius and category dropdowns work with a screen reader
     - Mapify's dropdown is a styled <div>, not a real select. It is now a combobox with a
       list of options, so NVDA switches to focus mode, the arrow keys change the choice, and
