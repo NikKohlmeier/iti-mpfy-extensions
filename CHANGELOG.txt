@@ -20,11 +20,12 @@
       element that opened it
     - Result count ("N locations found") announced after search and filter
 
-Unreleased (3.1.0 · screen reader pass) · test builds: 3.1.0-beta.1, 3.1.0-beta.2
+Unreleased (3.1.0 · screen reader pass) · test builds: 3.1.0-beta.1, 3.1.0-beta.2, 3.1.0-beta.3
 * Location list: opening an item now reads out its address and hours
     - Focus stays on the item's heading when it opens, so NVDA only said "expanded" and the
       details were never spoken (second Alabama scan). They are now read through the same hidden
       status line that announces "N locations found", which empties itself after about 10 seconds
+    - The readout ends with the buttons: "Buttons: More Details, Get Directions (opens in new tab)"
 * Search form is read in the order it is shown: search box, radius, Search button
     - The site CSS paints the form in reverse (right to left, bottom to top on phones), so the
       page order was the opposite of the screen and only the Tab handler hid it. The page order
@@ -37,6 +38,11 @@ Unreleased (3.1.0 · screen reader pass) · test builds: 3.1.0-beta.1, 3.1.0-bet
     - The "dialog" label moved from Mapify's outer wrapper (it has a click handler, which is
       where "clickable" came from) to the white box inside it, and the street address is its
       description. Whether NVDA then reads the rest of the popup is expected, not confirmed
+    - Reading order inside the popup matches the screen: Close, the details, then Get Directions.
+      The site CSS paints the popup in reverse, so Get Directions was read before the details
+      although it sits at the bottom. Layout is unchanged (screenshots identical)
+    - The title is no longer read twice: it is the dialog's name, so the heading inside is hidden
+      from screen readers
     - Tab stays inside the popup until it is closed (it used to leave for "Skip to content"),
       and closing hands focus straight back to the link that opened it
     - If a site returns a whole page instead of the popup (CA's Yoast redirect, a stale

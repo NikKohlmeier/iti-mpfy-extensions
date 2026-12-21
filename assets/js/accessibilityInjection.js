@@ -607,6 +607,20 @@ document.addEventListener('DOMContentLoaded', () => {
 				popupH1.replaceWith(h2);
 			}
 
+			// Same cause as the search form: Mapify paints the popup column-reverse, so Get Directions is
+			// last on screen but first in the DOM, read ahead of the details. Put the DOM in the painted
+			// order; `order` keeps the flex sequence, so nothing moves on screen. Done once per popup
+			const popupContent = popup.querySelector('.mpfy-p-content');
+			if (popupContent && !popupContent.hasAttribute('data-iti-ordered')) {
+				popupContent.setAttribute('data-iti-ordered', '');
+				const contentStyle = getComputedStyle(popupContent);
+				if (/flex$/.test(contentStyle.display) && /-reverse$/.test(contentStyle.flexDirection)) {
+					const contentItems = Array.from(popupContent.children);
+					contentItems.forEach((item, i) => { item.style.order = i; });
+					contentItems.reverse().forEach(item => popupContent.appendChild(item));
+				}
+			}
+
 			// Announce the popup as a dialog named by its title
 			const dialog = getPopupDialog(popup);
 			const popupTitle = popup.querySelector('.mpfy-title h2, .mpfy-title h1');
@@ -619,6 +633,9 @@ document.addEventListener('DOMContentLoaded', () => {
 				if (!popupTitle.id) popupTitle.id = 'mpfy-iti-popup-title';
 				dialog.removeAttribute('aria-label');
 				if (dialog.getAttribute('aria-labelledby') !== popupTitle.id) dialog.setAttribute('aria-labelledby', popupTitle.id);
+				// The title is already spoken as the dialog's name; left in the tree, arrowing down reads
+				// it a second time. A hidden element still counts when aria-labelledby points at it
+				popupTitle.setAttribute('aria-hidden', 'true');
 			} else if (!dialog.hasAttribute('aria-labelledby')) {
 				dialog.setAttribute('aria-label', 'Location details');
 			}
@@ -685,12 +702,20 @@ document.addEventListener('DOMContentLoaded', () => {
 		function announceAccordionContent(header) {
 			const content = header.closest('.mpfy-mll-location')?.querySelector('.mpfy-mll-l-content');
 			if (!content) return;
-			// More Details and Get Directions are reached with Tab, so they stay out of the readout
 			const buttonRow = content.querySelector('.mpfy-mll-l-buttons');
-			const text = Array.from(content.childNodes)
+			const details = Array.from(content.childNodes)
 				.filter(node => node !== buttonRow && (node.nodeType === 1 || node.nodeType === 3))
 				.map(node => node.innerText ?? node.textContent)
 				.join('\n').split('\n').map(line => line.trim()).filter(Boolean).join('. ');
+			// Name the buttons too (More Details, Get Directions), so a visitor knows they are there before
+			// tabbing to them. Child nodes are joined with a space: the "(opens in new tab)" note is a
+			// span, which innerText would glue onto the label
+			const buttonLabels = buttonRow
+				? Array.from(buttonRow.querySelectorAll('a, button'))
+					.map(btn => Array.from(btn.childNodes).map(node => node.textContent.trim()).filter(Boolean).join(' '))
+					.filter(Boolean)
+				: [];
+			const text = [details, buttonLabels.length ? 'Buttons: ' + buttonLabels.join(', ') : ''].filter(Boolean).join('. ');
 			if (text) announce(text);
 		}
 
