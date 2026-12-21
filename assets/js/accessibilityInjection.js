@@ -723,5 +723,58 @@ document.addEventListener('DOMContentLoaded', () => {
 			window.jQuery(document).on('mapify.search.ended mapify.filter.ended', announceResultCount);
 		}
 
+		/* FAQ accordions */
+
+		// The WordPress accordion block ships every answer with aria-hidden="true" and its script only
+		// flips display and aria-expanded, so an opened answer stays hidden from a screen reader (AL
+		// FAQ, 2026-12-21). Tie aria-hidden to the heading's aria-expanded instead, and read the
+		// answer out when an item opens, as for the location list: focus stays on the heading, so a
+		// screen reader would otherwise only say "expanded". Beaver Builder's accordion (CA, NV)
+		// already keeps aria-hidden right, so only the readout applies there
+		const faqTriggers = Array.from(document.querySelectorAll('[role="button"][aria-expanded][aria-controls]'))
+			.filter(trigger => trigger.closest('[class*="accordion"]') && !trigger.closest('.mpfy-mll, nav'));
+
+		function faqPanelFor(trigger) {
+			return document.getElementById(trigger.getAttribute('aria-controls'));
+		}
+
+		function syncFaqPanel(trigger) {
+			const panel = faqPanelFor(trigger);
+			if (!panel) return null;
+			if (trigger.getAttribute('aria-expanded') === 'true') {
+				if (panel.hasAttribute('aria-hidden') && panel.getAttribute('aria-hidden') !== 'false') panel.removeAttribute('aria-hidden');
+			} else if (panel.hasAttribute('aria-hidden') || panel.hidden) {
+				panel.setAttribute('aria-hidden', 'true');
+			}
+			return panel;
+		}
+
+		// One spoken sentence per line; a line without end punctuation gets a full stop so list items
+		// and headings don't run together
+		function readableText(el) {
+			return (el.innerText || el.textContent || '').split('\n').map(line => line.trim()).filter(Boolean)
+				.map(line => /[.!?:;]$/.test(line) ? line : line + '.').join(' ');
+		}
+
+		if (faqTriggers.length) {
+			const faqObserver = new MutationObserver(records => {
+				records.forEach(record => {
+					const trigger = record.target;
+					const panel = syncFaqPanel(trigger);
+					if (!panel || trigger.getAttribute('aria-expanded') !== 'true') return;
+					// The panel is still sliding open at this moment, so read it a beat later
+					setTimeout(() => {
+						if (trigger.getAttribute('aria-expanded') !== 'true') return;
+						const text = readableText(panel);
+						if (text) announce(text);
+					}, 150);
+				});
+			});
+			faqTriggers.forEach(trigger => {
+				syncFaqPanel(trigger);
+				faqObserver.observe(trigger, { attributes: true, attributeFilter: ['aria-expanded'] });
+			});
+		}
+
 	}, mainTimeout)
 });

@@ -20,12 +20,18 @@
       element that opened it
     - Result count ("N locations found") announced after search and filter
 
-Unreleased (3.1.0 · screen reader pass) · test builds: 3.1.0-beta.1, 3.1.0-beta.2, 3.1.0-beta.3
+Unreleased (3.1.0 · screen reader pass) · test builds: 3.1.0-beta.1, 3.1.0-beta.2, 3.1.0-beta.3, 3.1.0-beta.4
 * Location list: opening an item now reads out its address and hours
     - Focus stays on the item's heading when it opens, so NVDA only said "expanded" and the
       details were never spoken (second Alabama scan). They are now read through the same hidden
       status line that announces "N locations found", which empties itself after about 10 seconds
     - The readout ends with the buttons: "Buttons: More Details, Get Directions (opens in new tab)"
+* FAQ answers are read when an item is opened
+    - The WordPress accordion block (AL, FL, HI, NM) ships every answer with aria-hidden="true"
+      and never clears it, so an opened answer stayed hidden from NVDA. The flag now follows
+      the heading's expanded state, and the answer is read through the hidden status line (the
+      heading keeps focus, so NVDA would only say "expanded"). The Beaver Builder accordion (CA,
+      NV) already managed its own state, so there only the readout is new
 * Search form is read in the order it is shown: search box, radius, Search button
     - The site CSS paints the form in reverse (right to left, bottom to top on phones), so the
       page order was the opposite of the screen and only the Tab handler hid it. The page order
