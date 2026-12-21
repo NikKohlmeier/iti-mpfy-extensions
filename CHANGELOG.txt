@@ -20,7 +20,10 @@
       element that opened it
     - Result count ("N locations found") announced after search and filter
 
-Unreleased (3.1.0 · screen reader pass) · test builds: 3.1.0-beta.1, 3.1.0-beta.2, 3.1.0-beta.3, 3.1.0-beta.4
+12.21.2026 (v3.1.0)
+* Screen reader pass, from the Alabama NVDA scans
+    - 3.1.0-beta.1 to 3.1.0-beta.4 were test builds installed on the Alabama site only. They
+      were never released; this release contains all of that work
 * Location list: opening an item now reads out its address and hours
     - Focus stays on the item's heading when it opens, so NVDA only said "expanded" and the
       details were never spoken (second Alabama scan). They are now read through the same hidden

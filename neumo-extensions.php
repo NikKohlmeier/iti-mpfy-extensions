@@ -2,7 +2,7 @@
 /*
 Plugin Name: Neumo Extensions
 Description: Extends Mapify functionality with shortcode templates, accessibility injection, location filtering, and state configuration
-Version: 3.1.0-beta.4
+Version: 3.1.0
 Author: N.Kohlmeier
 */
 
@@ -84,7 +84,7 @@ class NeumoExtensions {
     }
 
     private function display_about_page() {
-        $version = '3.1.0-beta.4';
+        $version = '3.1.0';
         ?>
         <div class="neumo-about">
             <div class="neumo-about-hero">
@@ -517,7 +517,7 @@ class NeumoExtensions {
     }
 
     public function enqueue_admin_styles() {
-        wp_enqueue_style('neumo-extensions-admin', plugin_dir_url(__FILE__) . 'assets/css/admin-styles.css', array(), '3.1.0-beta.4');
+        wp_enqueue_style('neumo-extensions-admin', plugin_dir_url(__FILE__) . 'assets/css/admin-styles.css', array(), '3.1.0');
     }
 }
 
