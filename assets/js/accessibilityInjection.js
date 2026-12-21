@@ -34,6 +34,36 @@ document.addEventListener('DOMContentLoaded', () => {
 
 		if (mpfySearchWrap) mpfySearchWrap.insertAdjacentElement('beforebegin', submitButton);
 
+		// The site CSS paints the search wrap row-reverse (column-reverse on mobile) and pins the
+		// Search button out of flow at the end, so a screen reader reads button, radius, search box
+		// while the screen shows search box, radius, button. Put the DOM in the painted order;
+		// `order` keeps the flex sequence, so nothing moves on screen
+		const searchWrapStyle = mpfySearchWrap && getComputedStyle(mpfySearchWrap);
+		if (searchWrapStyle && /flex$/.test(searchWrapStyle.display) && /-reverse$/.test(searchWrapStyle.flexDirection)) {
+			const focusedBeforeMove = document.activeElement;
+			const searchWrapItems = Array.from(mpfySearchWrap.children);
+			searchWrapItems.forEach((item, i) => { item.style.order = i; });
+			searchWrapItems.reverse().forEach(item => mpfySearchWrap.appendChild(item));
+			if (getComputedStyle(submitButton).position === 'absolute') {
+				// A visible category filter sits outside the form, painted between the radius and the
+				// button, so the button follows it and needs form= to keep submitting the search
+				const searchForm = mpfySearchWrap.closest('form');
+				const shownFilter = mpfySearchWrap.closest('.mpfy-controls')?.querySelector(':scope > .mpfy-filter');
+				if (searchForm && shownFilter && shownFilter.getClientRects().length) {
+					if (!searchForm.id) searchForm.id = 'mpfy-iti-search-form';
+					// Some sites style the button through "form *" rules, which stop matching outside the form
+					const submitFontWeight = getComputedStyle(submitButton).fontWeight;
+					submitButton.setAttribute('form', searchForm.id);
+					shownFilter.insertAdjacentElement('afterend', submitButton);
+					submitButton.style.fontWeight = submitFontWeight;
+				} else {
+					mpfySearchWrap.insertAdjacentElement('afterend', submitButton);
+				}
+			}
+			// Moving a node drops focus if the user had already reached it during the first second
+			if (focusedBeforeMove && focusedBeforeMove !== document.activeElement) focusedBeforeMove.focus({ preventScroll: true });
+		}
+
 		// Give search dropdown toggle innerText
 		const mpfySearchFieldDropdownToggle = document.querySelector('.mpfy-search-field-dropdown-toggle');
 		if (mpfySearchFieldDropdownToggle) mpfySearchFieldDropdownToggle.innerText = 'Label';
@@ -237,8 +267,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 		/* Keyboard Navigation */
 
-		// Define focusable elements in order of desired appearance
-		// We're displaying them flex: row-reverse; so we define the shape explicitly
+		// Form fields first, then the list headers, so Tab skips the map controls that sit between them
 		// Category filter is opt-in per site (Neumo Extensions > State Config)
 		const settings = window.neumoA11y || {};
 		const filterCandidate = settings.filterInTabOrder
@@ -266,8 +295,10 @@ document.addEventListener('DOMContentLoaded', () => {
 		// Opening one accordion item collapses the others, so every header's state is re-read
 		function syncAccordionState() {
 			accordionHeaders.forEach(h => {
+				const wasExpanded = h.getAttribute('aria-expanded') === 'true';
 				const isExpanded = h.closest('.mpfy-mll-location')?.classList.contains('active');
 				h.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+				if (isExpanded && !wasExpanded) announceAccordionContent(h);
 			});
 		}
 
@@ -406,17 +437,16 @@ document.addEventListener('DOMContentLoaded', () => {
 					focusableElements[0].focus();
 					break;
 				
-				case pressingTab && focusedOnSubmitButton && !accordionHidden:
-					e.preventDefault();
-					firstAccordionItem.focus();
+				case pressingTab && focusedOnSubmitButton: {
+					// With the list hidden, flow on to the Leaflet attribution so tabbing returns to the
+					// page. If nothing can take focus (a search with no results), let Tab through
+					const afterSubmit = (!accordionHidden && firstAccordionItem) || leafletAttribution;
+					if (afterSubmit) {
+						e.preventDefault();
+						afterSubmit.focus();
+					}
 					break;
-				
-				case pressingTab && focusedOnSubmitButton && accordionHidden:
-					e.preventDefault();
-					// If the accordion is hidden, we want to focus on the
-					// Leaflet attribute so tabbing flows back to the page
-					leafletAttribution.focus();
-					break;
+				}
 
 				case pressingTab && focusedOnFormElement:
 					e.preventDefault();
@@ -459,18 +489,44 @@ document.addEventListener('DOMContentLoaded', () => {
 		// Remember what opened the popup so focus can go back to it on close
 		let popupTrigger = null;
 		let popupOpen = false;
+		let popupClosing = false;
 		document.addEventListener('click', e => {
 			const trigger = e.target.closest('[data-mapify-action="openPopup"], .leaflet-marker-icon');
 			if (trigger) popupTrigger = trigger;
+			if (popupOpen && !popupClosing && e.target.closest('.mpfy-p-close, .mpfy-p-popup-background')) {
+				// Mapify leaves the popup in the page for about 650 ms while it fades out. Hand focus back
+				// now, so it never sits on the hidden dialog or the body in between
+				popupClosing = true;
+				returnFocusFromPopup();
+				setTimeout(() => { if (getActivePopup()) popupClosing = false; }, 1500);
+			}
 		}, true);
 
-		// The popup is injected hidden and fades in, so focus() can fail on the first try
-		function focusWhenVisible(el, tries = 10) {
+		// Mapify keeps the popup content visibility:hidden for about 700 ms while it fades in, and
+		// focus() fails on hidden elements. Waiting means the dialog gains focus with its content
+		// already exposed, so a screen reader has something to read (AL, 2026-12-21). A popup with
+		// heavy media can stay hidden longer, so keep trying for 10 s
+		function focusWhenVisible(el, tries = 100) {
+			if (popupClosing || !el.isConnected) return;
 			el.focus();
 			if (document.activeElement !== el && tries > 0) {
 				setTimeout(() => focusWhenVisible(el, tries - 1), 100);
 			}
 		}
+
+		// If the popup request returns a whole page (a redirect, or a cache that ignores
+		// X-Requested-With), Mapify puts the active class on every top-level node of that page.
+		// The real popup is the active node that holds the close button
+		const getActivePopup = () => Array.from(document.querySelectorAll('.mpfy-p-popup-active'))
+			.find(el => el.querySelector('.mpfy-p-close'));
+
+		// Mapify binds a delegated click handler on the outer popup wrapper, so browsers expose it
+		// with a click action and NVDA reads "clickable" for a dialog role placed there. The white
+		// box inside it has no handler, and naming it (unlike the <section>) keeps the <aside>
+		// widgets from turning into landmarks
+		const getPopupDialog = popup => popup.querySelector('.mpfy-p-popup > .mpfy-p-holder')
+			|| popup.querySelector('.mpfy-p-popup')
+			|| popup;
 
 		// Popup title and list title differ in dashes (WordPress texturizes one of them)
 		const normalizeTitle = text => (text || '').replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim();
@@ -490,11 +546,32 @@ document.addEventListener('DOMContentLoaded', () => {
 			else focusOnFirstAccordionItem();
 		}
 
-		// Escape closes the popup from anywhere inside it
+		// Escape closes the popup from anywhere inside it; Tab stays inside it (aria-modal alone
+		// doesn't stop Tab from reaching the page behind)
 		document.addEventListener('keydown', e => {
-			if (!document.querySelector('.mpfy-p-popup-active')) return;
-			const closeBtn = document.querySelector('.mpfy-p-popup-active .mpfy-p-close');
-			if (!closeBtn) return;
+			const popup = getActivePopup();
+			if (!popup) return;
+			if (e.key === 'Tab') {
+				if (popupClosing) return;
+				const dialog = getPopupDialog(popup);
+				const focusable = Array.from(dialog.querySelectorAll('a[href], button, input:not([type="hidden"]), select, textarea, iframe, summary, video[controls], audio[controls], [tabindex]'))
+					.filter(el => el !== dialog && el.tabIndex >= 0 && !el.disabled && !el.closest('[inert]')
+						&& el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+				const first = focusable[0];
+				// Nothing is visible yet (the popup is fading in) or any more (fading out): leave Tab alone
+				if (!first) return;
+				const last = focusable[focusable.length - 1];
+				const active = document.activeElement;
+				if (e.shiftKey && (active === first || active === dialog || !dialog.contains(active))) {
+					e.preventDefault();
+					last.focus();
+				} else if (!e.shiftKey && (active === last || !dialog.contains(active))) {
+					e.preventDefault();
+					first.focus();
+				}
+				return;
+			}
+			const closeBtn = popup.querySelector('.mpfy-p-close');
 			const pressingSpaceOnClose = e.key === ' ' && document.activeElement === closeBtn;
 			if (e.key === 'Escape' || pressingSpaceOnClose) {
 				e.preventDefault();
@@ -504,11 +581,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
 		// Watch for popup open (mouse clicks, not just keyboard) and fix a11y issues
 		const popupObserver = new MutationObserver(() => {
-			const popup = document.querySelector('.mpfy-p-popup-active');
+			const popup = getActivePopup();
 			if (!popup) {
 				if (popupOpen) {
 					popupOpen = false;
-					returnFocusFromPopup();
+					// A close started from the page already handed focus back
+					if (!popupClosing) returnFocusFromPopup();
+					popupClosing = false;
 				}
 				return;
 			}
@@ -529,24 +608,33 @@ document.addEventListener('DOMContentLoaded', () => {
 			}
 
 			// Announce the popup as a dialog named by its title
+			const dialog = getPopupDialog(popup);
 			const popupTitle = popup.querySelector('.mpfy-title h2, .mpfy-title h1');
-			if (popup.getAttribute('role') !== 'dialog') {
-				popup.setAttribute('role', 'dialog');
-				popup.setAttribute('aria-modal', 'true');
+			if (dialog.getAttribute('role') !== 'dialog') {
+				dialog.setAttribute('role', 'dialog');
+				dialog.setAttribute('aria-modal', 'true');
 			}
 			if (popupTitle) {
 				lastPopupTitle = normalizeTitle(popupTitle.textContent);
 				if (!popupTitle.id) popupTitle.id = 'mpfy-iti-popup-title';
-				popup.removeAttribute('aria-label');
-				popup.setAttribute('aria-labelledby', popupTitle.id);
-			} else if (!popup.hasAttribute('aria-labelledby')) {
-				popup.setAttribute('aria-label', 'Location details');
+				dialog.removeAttribute('aria-label');
+				if (dialog.getAttribute('aria-labelledby') !== popupTitle.id) dialog.setAttribute('aria-labelledby', popupTitle.id);
+			} else if (!dialog.hasAttribute('aria-labelledby')) {
+				dialog.setAttribute('aria-label', 'Location details');
+			}
+
+			// NVDA doesn't read the text of an ARIA dialog by itself, so the short address line is
+			// its description: the one thing a visitor wants to hear after the name
+			const popupAddress = popup.querySelector('.mpfy-p-entry .address');
+			if (popupAddress && popupAddress.getClientRects().length) {
+				if (!popupAddress.id) popupAddress.id = 'mpfy-iti-popup-address';
+				dialog.setAttribute('aria-describedby', popupAddress.id);
 			}
 
 			if (!popupOpen) {
 				popupOpen = true;
-				popup.setAttribute('tabindex', '-1');
-				focusWhenVisible(popup);
+				dialog.setAttribute('tabindex', '-1');
+				focusWhenVisible(dialog);
 			}
 		});
 		popupObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
@@ -568,16 +656,42 @@ document.addEventListener('DOMContentLoaded', () => {
 			document.addEventListener(type, () => { userHasInteracted = true; }, { once: true, capture: true });
 		});
 
+		// Every announcement goes through this one region; a newer message replaces a pending one
+		let announceTimer;
+		let clearTimer;
+		function announce(message) {
+			clearTimeout(announceTimer);
+			clearTimeout(clearTimer);
+			// Clear first so an identical message is still announced
+			statusRegion.textContent = '';
+			announceTimer = setTimeout(() => {
+				statusRegion.textContent = message;
+				// Once spoken, old text would only be read as a stale line at the end of the page
+				clearTimer = setTimeout(() => { statusRegion.textContent = ''; }, 10000);
+			}, 100);
+		}
+
 		function announceResultCount() {
 			const list = document.querySelector('.mpfy-mll');
 			if (!userHasInteracted || !list || list.style.display === 'none') return;
 			const count = list.querySelectorAll('.mpfy-mll-location:not(.mpfy-mll-filter-hidden)').length;
-			const message = count === 0
+			announce(count === 0
 				? 'No locations found'
-				: count + (count === 1 ? ' location found' : ' locations found');
-			// Clear first so an identical result count is still announced
-			statusRegion.textContent = '';
-			setTimeout(() => { statusRegion.textContent = message; }, 100);
+				: count + (count === 1 ? ' location found' : ' locations found'));
+		}
+
+		// Focus stays on the header when an item opens, so a screen reader only says "expanded".
+		// Read out the panel that appeared next to it
+		function announceAccordionContent(header) {
+			const content = header.closest('.mpfy-mll-location')?.querySelector('.mpfy-mll-l-content');
+			if (!content) return;
+			// More Details and Get Directions are reached with Tab, so they stay out of the readout
+			const buttonRow = content.querySelector('.mpfy-mll-l-buttons');
+			const text = Array.from(content.childNodes)
+				.filter(node => node !== buttonRow && (node.nodeType === 1 || node.nodeType === 3))
+				.map(node => node.innerText ?? node.textContent)
+				.join('\n').split('\n').map(line => line.trim()).filter(Boolean).join('. ');
+			if (text) announce(text);
 		}
 
 		if (window.jQuery) {
